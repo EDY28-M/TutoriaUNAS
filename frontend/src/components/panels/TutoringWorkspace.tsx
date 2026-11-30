@@ -121,22 +121,28 @@ export function TutoringWorkspace() {
       abrir(existente);
       return;
     }
+    // El informe (02) y la autoevaluación (09) son del propio tutor: no se asocian a un estudiante.
+    if (['F02', 'F09'].includes(codigo)) {
+      void crear(codigo, []);
+      return;
+    }
     setNuevo(codigo);
     setSeleccionados([]);
     setError('');
   }
-  async function crear() {
-    if (!nuevo || !user || !seleccionados.length) {
+  async function crear(formato: CodigoFormato | null = nuevo, elegidos: string[] = seleccionados) {
+    const delTutor = formato === 'F02' || formato === 'F09';
+    if (!formato || !user || (!delTutor && !elegidos.length)) {
       setError('Selecciona al estudiante o a los participantes atendidos.');
       return;
     }
-    const estudianteId = nuevo === 'F07' ? null : seleccionados[0]!;
+    const estudianteId = formato === 'F07' || delTutor ? null : elegidos[0]!;
     if (API_MODE) {
       if (creacionEnCurso.current) return;
       creacionEnCurso.current = true;
       setCreando(true);
       try {
-        abrir(await crearFormularioApi(nuevo, estudianteId));
+        abrir(await crearFormularioApi(formato, estudianteId));
         setNuevo(null);
         const nuevos = new URLSearchParams(parametros);
         nuevos.delete('crear');
@@ -151,17 +157,17 @@ export function TutoringWorkspace() {
       return;
     }
     const respuestas: Record<string, string> = {};
-    if (nuevo === 'F07')
+    if (formato === 'F07')
       respuestas.grupo = [
         ...new Set(
-          seleccionados
+          elegidos
             .map((id) => portal.tutorados.find((a) => a.estudianteId === id)?.grupo)
             .filter(Boolean),
         ),
       ].join(', ');
-    if (nuevo === 'F06' || nuevo === 'F07')
+    if (formato === 'F06' || formato === 'F07')
       respuestas.asistentes = JSON.stringify(
-        seleccionados.map((id) => {
+        elegidos.map((id) => {
           const estudiante = estudiantePorId(id)!;
           return {
             estudianteId: id,
@@ -173,8 +179,8 @@ export function TutoringWorkspace() {
         }),
       );
     abrir({
-      id: `INST-${nuevo}-${crypto.randomUUID()}`,
-      formato: nuevo,
+      id: `INST-${formato}-${crypto.randomUUID()}`,
+      formato,
       semestreId: semestreActual,
       tutorId: user.id,
       estudianteId,
@@ -241,6 +247,11 @@ export function TutoringWorkspace() {
           {workspace.aviso}
         </Alert>
       )}
+      {error && !nuevo && !actual && (
+        <Alert tone="riesgo" title="No se pudo preparar el formato">
+          {error}
+        </Alert>
+      )}
       {aviso && (
         <div className="tutoring-notice" role="status">
           <CircleCheck aria-hidden="true" />
@@ -286,7 +297,7 @@ export function TutoringWorkspace() {
             <button
               type="button"
               className="btn btn-primary"
-              onClick={crear}
+              onClick={() => void crear()}
               disabled={!seleccionados.length || creando}
             >
               {creando ? 'Preparando…' : 'Continuar'} <ArrowRight aria-hidden="true" />
@@ -364,6 +375,7 @@ export function TutoringWorkspace() {
       {actual && definicion && (
         <Sheet
           title={`Formato ${definicion.numero} · ${tituloFormulario(actual.formato)}`}
+          description={definicion.proposito}
           className={!editar ? 'tutoring-preview-sheet' : undefined}
           wide
           onClose={cerrarFormulario}
@@ -394,7 +406,9 @@ export function TutoringWorkspace() {
           )}
           {esPropio && !editar && !['enviado', 'aprobado'].includes(actual.estado) && (
             <p className="tutoring-preview-note">
-              Vista previa · {bloqueo ?? 'Envío disponible al cierre del semestre.'}
+              Vista previa · {bloqueo ?? 'Solo lectura hasta el cierre del semestre.'}
+              {!bloqueo &&
+                ' Aquí ves los datos que el sistema calcula con tus sesiones; las respuestas se habilitan cuando coordinación abre el cierre.'}
             </p>
           )}
           <GuidedInstrumentForm
