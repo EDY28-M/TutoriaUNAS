@@ -55,8 +55,17 @@ public sealed class ComunicacionService(TutoriaDbContext db, TutoriaContext cont
     public static void Publicar(TutoriaDbContext db, MensajeEntity m, DateTimeOffset fecha)
     {
         m.Estado = "publicado"; m.Publicado = fecha;
-        foreach (var d in m.Destinatarios) db.Notificaciones.Add(new() { Id = "NOT-" + Guid.NewGuid(), UsuarioId = d.UsuarioId, Evento = "mensaje:" + m.Id, Titulo = m.Asunto, Detalle = m.Cuerpo,
-            Fecha = fecha, MensajeId = m.Id, Tipo = "sistema" });
+        foreach (var d in m.Destinatarios) db.Notificaciones.Add(new()
+        {
+            Id = "NOT-" + Guid.NewGuid(),
+            UsuarioId = d.UsuarioId,
+            Evento = "mensaje:" + m.Id,
+            Titulo = m.Asunto,
+            Detalle = m.Cuerpo,
+            Fecha = fecha,
+            MensajeId = m.Id,
+            Tipo = "sistema"
+        });
     }
     public static async Task Notificar(TutoriaDbContext db, TutoriaContext context, string escuela, string[] personas, string rol, string evento, string tipo, string titulo, string detalle, string enlace, CancellationToken ct)
     {

@@ -13,8 +13,11 @@ public sealed class CuentasOptions
     public bool Valida()
     {
         if (!Enabled) return true;
-        try { return Convert.FromBase64String(CodigoKey).Length >= 32 && Dominios.Length > 0 && IpCodigosPorMinuto is >= 1 and <= 100 && IpVerificacionesPorMinuto is >= 1 and <= 200 &&
-            Uri.TryCreate(UrlAcceso, UriKind.Absolute, out var url) && (url.Scheme == "https" || (url.Scheme == "http" && url.IsLoopback)); }
+        try
+        {
+            return Convert.FromBase64String(CodigoKey).Length >= 32 && Dominios.Length > 0 && IpCodigosPorMinuto is >= 1 and <= 100 && IpVerificacionesPorMinuto is >= 1 and <= 200 &&
+            Uri.TryCreate(UrlAcceso, UriKind.Absolute, out var url) && (url.Scheme == "https" || (url.Scheme == "http" && url.IsLoopback));
+        }
         catch (FormatException) { return false; }
     }
 }

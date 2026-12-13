@@ -27,8 +27,10 @@ public sealed class CorreoPrueba : ICorreoCuentaSender
         Mensajes.Enqueue((para, asunto, contenido)); return Task.CompletedTask;
     }
 }
-public sealed class CuentasFixture : IAsyncLifetime
+public sealed partial class CuentasFixture : IAsyncLifetime
 {
+    [GeneratedRegex(@"\b\d{6}\b", RegexOptions.None, 1000)]
+    private static partial Regex CodigoSeisDigitos();
     public PostgresFixture Db { get; } = new();
     public WebApplicationFactory<Program> App { get; private set; } = null!;
     public CorreoPrueba Correo { get; } = new();
@@ -36,16 +38,20 @@ public sealed class CuentasFixture : IAsyncLifetime
     {
         if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("TUTORIA_TEST_CONNECTION"))) return;
         await Db.InitializeAsync();
-        App = Db.App.WithWebHostBuilder(builder => {
+        App = Db.App.WithWebHostBuilder(builder =>
+        {
             builder.UseSetting("Cuentas:Enabled", "true");
             builder.UseSetting("Cuentas:DisableDispatcher", "true");
             builder.UseSetting("Cuentas:CodigoKey", Convert.ToBase64String(Enumerable.Range(1, 32).Select(n => (byte)n).ToArray()));
             builder.UseSetting("Cuentas:IpCodigosPorMinuto", "100");
             builder.UseSetting("Cuentas:IpVerificacionesPorMinuto", "200");
-            builder.ConfigureAppConfiguration((_, c) => c.AddInMemoryCollection(new Dictionary<string, string?> {
-                ["Cuentas:Enabled"] = "true", ["Cuentas:DisableDispatcher"] = "true",
+            builder.ConfigureAppConfiguration((_, c) => c.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Cuentas:Enabled"] = "true",
+                ["Cuentas:DisableDispatcher"] = "true",
                 ["Cuentas:CodigoKey"] = Convert.ToBase64String(Enumerable.Range(1, 32).Select(n => (byte)n).ToArray()),
-                ["Cuentas:IpCodigosPorMinuto"] = "100", ["Cuentas:IpVerificacionesPorMinuto"] = "200"
+                ["Cuentas:IpCodigosPorMinuto"] = "100",
+                ["Cuentas:IpVerificacionesPorMinuto"] = "200"
             }));
             builder.ConfigureServices(s => { s.RemoveAll<ICorreoCuentaSender>(); s.AddSingleton<ICorreoCuentaSender>(Correo); });
         });
@@ -60,8 +66,14 @@ public sealed class CuentasFixture : IAsyncLifetime
     {
         await using var scope = App.Services.CreateAsyncScope(); var db = scope.ServiceProvider.GetRequiredService<TutoriaDbContext>();
         var id = "PAD-TEST-" + Guid.NewGuid().ToString("N");
-        db.Personas.Add(new() { Id = id, Tipo = tipo, EscuelaId = escuela, Ciclo = tipo == "estudiante" ? 3 : null,
-            DatosJson = JsonDatos.Serializar(new { id, nombres = "Persona ficticia", apellidos = "Prueba de cuentas", correo = email, telefono = "", escuelaId = escuela, codigo = id, ciclo = tipo == "estudiante" ? (int?)3 : null }) });
+        db.Personas.Add(new()
+        {
+            Id = id,
+            Tipo = tipo,
+            EscuelaId = escuela,
+            Ciclo = tipo == "estudiante" ? 3 : null,
+            DatosJson = JsonDatos.Serializar(new { id, nombres = "Persona ficticia", apellidos = "Prueba de cuentas", correo = email, telefono = "", escuelaId = escuela, codigo = id, ciclo = tipo == "estudiante" ? (int?)3 : null })
+        });
         await db.SaveChangesAsync(); return id;
     }
     public async Task Drenar()
@@ -76,7 +88,7 @@ public sealed class CuentasFixture : IAsyncLifetime
     {
         await Drenar();
         var mail = Correo.Mensajes.Last(m => m.Para == email && (m.Asunto.StartsWith("Verifica", StringComparison.Ordinal) || m.Asunto.StartsWith("Recupera", StringComparison.Ordinal)));
-        return Regex.Match(mail.Contenido, @"\b\d{6}\b").Value;
+        return CodigoSeisDigitos().Match(mail.Contenido).Value;
     }
     public async Task Modificar(Func<TutoriaDbContext, Task> fn)
     { await using var scope = App.Services.CreateAsyncScope(); await fn(scope.ServiceProvider.GetRequiredService<TutoriaDbContext>()); }

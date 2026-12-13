@@ -31,13 +31,35 @@ public sealed class SistemaService(TutoriaDbContext db, TutoriaContext context)
             (actor.Rol == "coordinacion" || (actor.Rol == "estudiante" ? d.EstudianteId == actor.Id : d.TutorId == actor.Id && ids.Contains(d.EstudianteId!)))).ToArrayAsync(ct) : [];
         var seguimientos = await db.Seguimientos.AsNoTracking().Where(s => institucional ? escuelasActivas.Contains(s.EscuelaId) : s.EscuelaId == actor.EscuelaId).ToArrayAsync(ct);
         var areas = new Dictionary<string, string> { ["Psicología"] = "psicologia", ["Psicopedagogía"] = "psicopedagogia", ["Medicina y Salud"] = "medicina", ["Bienestar y Servicio Social"] = "bienestar-social" };
-        data["derivaciones"] = fichas.Select(d => {
+        data["derivaciones"] = fichas.Select(d =>
+        {
             var r = JsonDatos.Leer<Dictionary<string, string>>(d.RespuestasJson); var s = seguimientos.SingleOrDefault(s => s.InstrumentoId == d.Id);
-            return Elemento(new { id = "DER-" + d.Id, instrumentoId = d.Id, codigo = "F12-" + d.Id, formato = "F12", d.EstudianteId, d.TutorId, d.SemestreId,
-                area = areas.GetValueOrDefault(r.GetValueOrDefault("area", ""), "tutoria-academica"), motivo = r.GetValueOrDefault("motivo") == "Otro" ? r.GetValueOrDefault("motivo__otro", "Apoyo especializado") : r.GetValueOrDefault("motivo", "Apoyo especializado"),
-                detalle = r.GetValueOrDefault("detalle", ""), prioridad = s?.Prioridad ?? "media", fechaDerivacion = r.GetValueOrDefault("fecha", JsonDatos.Fecha(d.Actualizado)), fechaRecepcion = (string?)null, fechaCita = s?.FechaCita, fechaAtencion = (string?)null,
-                estado = s?.Estado ?? "registrada", responsableArea = s?.ResponsableArea ?? "Pendiente de recepción por el área", siguienteAccion = s?.SiguienteAccion ?? "El área debe comunicar la recepción de la solicitud.", actualizado = (s?.Actualizado ?? d.Actualizado).ToString("O"),
-                recomendacionComunicable = s?.RecomendacionComunicable, vigenciaRecomendacion = s?.VigenciaRecomendacion, historial = s is null ? Elemento(new[] { new { fecha = JsonDatos.Fecha(d.Actualizado), estado = "registrada", nota = "Ficha 12 registrada por el tutor.", responsable = r.GetValueOrDefault("nombreTutor", "Tutor") } }) : JsonDatos.Elemento(s.HistorialJson), version = s?.Version ?? 0 });
+            return Elemento(new
+            {
+                id = "DER-" + d.Id,
+                instrumentoId = d.Id,
+                codigo = "F12-" + d.Id,
+                formato = "F12",
+                d.EstudianteId,
+                d.TutorId,
+                d.SemestreId,
+                area = areas.GetValueOrDefault(r.GetValueOrDefault("area", ""), "tutoria-academica"),
+                motivo = r.GetValueOrDefault("motivo") == "Otro" ? r.GetValueOrDefault("motivo__otro", "Apoyo especializado") : r.GetValueOrDefault("motivo", "Apoyo especializado"),
+                detalle = r.GetValueOrDefault("detalle", ""),
+                prioridad = s?.Prioridad ?? "media",
+                fechaDerivacion = r.GetValueOrDefault("fecha", JsonDatos.Fecha(d.Actualizado)),
+                fechaRecepcion = (string?)null,
+                fechaCita = s?.FechaCita,
+                fechaAtencion = (string?)null,
+                estado = s?.Estado ?? "registrada",
+                responsableArea = s?.ResponsableArea ?? "Pendiente de recepción por el área",
+                siguienteAccion = s?.SiguienteAccion ?? "El área debe comunicar la recepción de la solicitud.",
+                actualizado = (s?.Actualizado ?? d.Actualizado).ToString("O"),
+                recomendacionComunicable = s?.RecomendacionComunicable,
+                vigenciaRecomendacion = s?.VigenciaRecomendacion,
+                historial = s is null ? Elemento(new[] { new { fecha = JsonDatos.Fecha(d.Actualizado), estado = "registrada", nota = "Ficha 12 registrada por el tutor.", responsable = r.GetValueOrDefault("nombreTutor", "Tutor") } }) : JsonDatos.Elemento(s.HistorialJson),
+                version = s?.Version ?? 0
+            });
         }).ToArray();
         var contacto = await db.Contactos.AsNoTracking().SingleOrDefaultAsync(c => c.PersonaId == actor.Id, ct);
         var pref = await db.Preferencias.AsNoTracking().SingleOrDefaultAsync(p => p.UsuarioId == actor.Usuario.Id, ct);
@@ -46,21 +68,34 @@ public sealed class SistemaService(TutoriaDbContext db, TutoriaContext context)
         var personas = await db.Personas.AsNoTracking().Where(p => institucional ? p.EscuelaId == "" || escuelasActivas.Contains(p.EscuelaId) : p.EscuelaId == actor.EscuelaId).ToDictionaryAsync(p => p.Id, ct);
         var usuarios = await db.Usuarios.AsNoTracking().Where(u => institucional ? u.EscuelaId == "" || escuelasActivas.Contains(u.EscuelaId) : u.EscuelaId == actor.EscuelaId).ToDictionaryAsync(u => u.Id, ct);
         var contactos = await db.Contactos.AsNoTracking().Where(c => personas.Keys.Contains(c.PersonaId)).ToDictionaryAsync(c => c.PersonaId, ct);
-        JsonElement Mensaje(MensajeEntity m) => Elemento(new { m.Id, m.Asunto, m.Cuerpo, m.Canal, m.EscuelaId, emisorId = m.EmisorId,
-            destinatarioIds = m.Destinatarios.Select(d => d.UsuarioId).ToArray(), m.ProgramadoPara,
-            estado = m.Estado == "publicado" ? "enviado" : m.Estado, enviado = (m.Publicado ?? m.ProgramadoPara ?? m.Creado).ToString("O"),
+        JsonElement Mensaje(MensajeEntity m) => Elemento(new
+        {
+            m.Id,
+            m.Asunto,
+            m.Cuerpo,
+            m.Canal,
+            m.EscuelaId,
+            emisorId = m.EmisorId,
+            destinatarioIds = m.Destinatarios.Select(d => d.UsuarioId).ToArray(),
+            m.ProgramadoPara,
+            estado = m.Estado == "publicado" ? "enviado" : m.Estado,
+            enviado = (m.Publicado ?? m.ProgramadoPara ?? m.Creado).ToString("O"),
             destinatarios = m.Destinatarios.Select(d => usuarios.TryGetValue(d.UsuarioId, out var u) && personas.TryGetValue(u.PersonaId, out var p) ? contactos.GetValueOrDefault(p.Id)?.Correo ?? JsonDatos.Texto(p.DatosJson, "correo") : "").ToArray(),
-            m.Plantilla, m.RelacionadoCon, m.Version, editable = m.EmisorId == actor.Usuario.Id && m.Estado != "publicado" });
+            m.Plantilla,
+            m.RelacionadoCon,
+            m.Version,
+            editable = m.EmisorId == actor.Usuario.Id && m.Estado != "publicado"
+        });
         var notificaciones = actor.Puede("comunicacion", "ver") ? await db.Notificaciones.AsNoTracking().Where(n => n.UsuarioId == actor.Usuario.Id).OrderByDescending(n => n.Fecha).Take(500).ToArrayAsync(ct) : [];
         var solicitudes = actor.Puede("solicitudes", "ver") ? await db.SolicitudesCambio.AsNoTracking().Where(s => (institucional ? escuelasActivas.Contains(s.EscuelaId) : s.EscuelaId == actor.EscuelaId) && (actor.Rol == "coordinacion" || s.EstudianteId == actor.Id)).OrderByDescending(s => s.Creado).ToArrayAsync(ct) : [];
         var actividades = actor.Puede("planes", "ver") ? await db.ActividadesPlan.AsNoTracking().Where(a => institucional ? escuelasActivas.Contains(a.EscuelaId) : a.EscuelaId == actor.EscuelaId).ToArrayAsync(ct) : [];
         var permisos = await db.Permisos.AsNoTracking().Where(p => actor.Rol == "coordinacion" || p.Rol == actor.Rol).ToArrayAsync(ct);
         var config = institucional ? null : await db.ConfiguracionPeriodos.AsNoTracking().SingleOrDefaultAsync(c => c.PeriodoId == periodo.Id, ct);
         var periodosEscuela = institucional ? await (from p in db.Periodos.AsNoTracking()
-            join c in db.ConfiguracionPeriodos.AsNoTracking() on p.Id equals c.PeriodoId into configs
-            from c in configs.DefaultIfEmpty()
-            where p.Activo
-            select new PeriodoEscuelaDto(p.EscuelaId, p.SemestreId, p.Momento, c == null ? null : c.Inicio, c == null ? null : c.Fin, c != null && c.Cerrado))
+                                                     join c in db.ConfiguracionPeriodos.AsNoTracking() on p.Id equals c.PeriodoId into configs
+                                                     from c in configs.DefaultIfEmpty()
+                                                     where p.Activo
+                                                     select new PeriodoEscuelaDto(p.EscuelaId, p.SemestreId, p.Momento, c == null ? null : c.Inicio, c == null ? null : c.Fin, c != null && c.Cerrado))
             .ToArrayAsync(ct) : [];
         var catalogos = cat.GroupBy(c => c.Tipo).ToDictionary(g => g.Key, g => g.Select(c => JsonDatos.Elemento(c.DatosJson)).ToArray());
         if (config is not null && catalogos.TryGetValue("semestres", out var periodos))
@@ -72,10 +107,37 @@ public sealed class SistemaService(TutoriaDbContext db, TutoriaContext context)
         return new(catalogos, data,
             new(contacto?.Correo ?? JsonDatos.Texto(actor.Persona.DatosJson, "correo"), contacto?.Telefono ?? JsonDatos.Texto(actor.Persona.DatosJson, "telefono"), contacto?.Version ?? 0),
             new(pref is null ? AvisosPredeterminados() : JsonDatos.Leer<Dictionary<string, bool>>(pref.AvisosJson), pref is null ? PantallaPredeterminada() : JsonDatos.Leer<Dictionary<string, bool>>(pref.PantallaJson), pref?.Version ?? 0),
-            mensajes.Select(Mensaje).ToArray(), notificaciones.Select(n => Elemento(new { n.Id, n.Titulo, n.Detalle, fecha = n.Fecha.ToString("O"), leida = n.Leida != null, n.Tipo, n.Enlace,
-                canal = n.MensajeId is null ? "sistema" : mensajes.FirstOrDefault(m => m.Id == n.MensajeId)?.Canal ?? "sistema", aviso = n.MensajeId is null ? (JsonElement?)null : mensajes.Where(m => m.Id == n.MensajeId).Select(Mensaje).Cast<JsonElement?>().FirstOrDefault() })).ToArray(),
-            solicitudes.Select(s => Elemento(s)).ToArray(), actividades.Select(a => Elemento(new { a.Id, a.SemestreId, a.EscuelaId, a.Problematica, a.Objetivo, a.Actividad, a.Meta, a.FechaInicio, a.FechaFin,
-                a.ResponsableId, responsable = personas.TryGetValue(a.ResponsableId, out var p) ? DocumentosService.Nombre(p) : "Por confirmar", a.Evidencia, a.Avance, a.Estado, a.Aprobacion, a.Version })).ToArray(),
+            mensajes.Select(Mensaje).ToArray(), notificaciones.Select(n => Elemento(new
+            {
+                n.Id,
+                n.Titulo,
+                n.Detalle,
+                fecha = n.Fecha.ToString("O"),
+                leida = n.Leida != null,
+                n.Tipo,
+                n.Enlace,
+                canal = n.MensajeId is null ? "sistema" : mensajes.FirstOrDefault(m => m.Id == n.MensajeId)?.Canal ?? "sistema",
+                aviso = n.MensajeId is null ? (JsonElement?)null : mensajes.Where(m => m.Id == n.MensajeId).Select(Mensaje).Cast<JsonElement?>().FirstOrDefault()
+            })).ToArray(),
+            solicitudes.Select(s => Elemento(s)).ToArray(), actividades.Select(a => Elemento(new
+            {
+                a.Id,
+                a.SemestreId,
+                a.EscuelaId,
+                a.Problematica,
+                a.Objetivo,
+                a.Actividad,
+                a.Meta,
+                a.FechaInicio,
+                a.FechaFin,
+                a.ResponsableId,
+                responsable = personas.TryGetValue(a.ResponsableId, out var p) ? DocumentosService.Nombre(p) : "Por confirmar",
+                a.Evidencia,
+                a.Avance,
+                a.Estado,
+                a.Aprobacion,
+                a.Version
+            })).ToArray(),
             actor.Puede("cuentas", "ver") ? usuarios.Values.Where(u => u.Rol != "coordinacion").Select(u => Elemento(new { u.Id, u.PersonaId, rol = u.Rol, identifier = u.Identificador, nombre = personas.TryGetValue(u.PersonaId, out var p) ? DocumentosService.Nombre(p) : u.Identificador, u.Activo, u.Version })).ToArray() : [],
             permisos.Select(p => Elemento(new { id = p.Rol + "|" + p.Recurso, rol = p.Rol, recurso = p.Nombre, codigoRecurso = p.Recurso, acciones = JsonDatos.Leer<string[]>(p.AccionesJson) })).ToArray(), config is null ? null : Elemento(config),
             actividad.Select(a => Elemento(new { titulo = a.Accion, descripcion = a.RecursoId, fecha = a.Fecha.ToString("O") })).ToArray(), actor.Usuario.Issuer == "local-development",

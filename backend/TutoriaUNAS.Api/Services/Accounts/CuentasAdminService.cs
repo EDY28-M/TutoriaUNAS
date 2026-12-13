@@ -32,12 +32,26 @@ public sealed class CuentasAdminService(TutoriaDbContext db, TutoriaContext cont
         var cred = await db.CredencialesCuenta.AsNoTracking().Where(c => ids.Contains(c.UsuarioId)).ToDictionaryAsync(c => c.UsuarioId, ct);
         var mails = (await db.CorreosCuenta.AsNoTracking().Where(m => ids.Contains(m.UsuarioId!)).OrderByDescending(m => m.Creado).ToArrayAsync(ct))
             .ToLookup(m => m.UsuarioId);
-        return users.Select(u => {
+        return users.Select(u =>
+        {
             var c = cred.GetValueOrDefault(u.Id); var mail = mails[u.Id].FirstOrDefault();
-            return (object)new { u.Id, u.PersonaId, u.EscuelaId, rol = u.Rol, identifier = u.Identificador, nombre = DocumentosService.Nombre(personas[u.PersonaId]), u.Activo, u.Version,
-                verificada = c?.Verificada, cambioObligatorio = c?.CambioObligatorio ?? false, pendienteVinculacion = u.EscuelaId == "", propia = u.Id == actor.Usuario.Id,
+            return (object)new
+            {
+                u.Id,
+                u.PersonaId,
+                u.EscuelaId,
+                rol = u.Rol,
+                identifier = u.Identificador,
+                nombre = DocumentosService.Nombre(personas[u.PersonaId]),
+                u.Activo,
+                u.Version,
+                verificada = c?.Verificada,
+                cambioObligatorio = c?.CambioObligatorio ?? false,
+                pendienteVinculacion = u.EscuelaId == "",
+                propia = u.Id == actor.Usuario.Id,
                 correo = c?.CorreoNormalizado ?? JsonDatos.Texto(personas[u.PersonaId].DatosJson, "correo"),
-                correoEstado = mail is null ? "sin-envio" : mail.Enviado is not null ? "enviado" : mail.Cancelado is not null ? "no-entregado" : "pendiente" };
+                correoEstado = mail is null ? "sin-envio" : mail.Enviado is not null ? "enviado" : mail.Cancelado is not null ? "no-entregado" : "pendiente"
+            };
         }).ToArray();
     }
     public async Task<object[]> Candidatos(string rol, string buscar, CancellationToken ct)
@@ -72,10 +86,21 @@ public sealed class CuentasAdminService(TutoriaDbContext db, TutoriaContext cont
             TutoriaError.Exigir(porCorreo.Length == 0, "El correo coincide con varias fichas. Selecciona la persona del padrón.", 409);
             TutoriaError.Exigir(input.Nombres.Trim().Length is >= 2 and <= 150 && input.Apellidos.Trim().Length is >= 2 and <= 150, "Completa los nombres y apellidos.");
             persona = new() { Id = "PER-" + Guid.NewGuid().ToString("N"), Tipo = tipo, EscuelaId = actor.EscuelaId, Ciclo = tipo == "estudiante" ? input.Ciclo : null };
-            var datos = new Dictionary<string, object?> { ["id"] = persona.Id, ["nombres"] = input.Nombres.Trim(), ["apellidos"] = input.Apellidos.Trim(), ["correo"] = email,
-                ["codigo"] = input.Codigo?.Trim() ?? "", ["telefono"] = "", ["escuelaId"] = actor.EscuelaId };
-            if (tipo == "estudiante") { datos["ciclo"] = input.Ciclo; datos["etapa"] = input.Ciclo is null ? "sin-informar" : input.Ciclo <= 3 ? "ingresante" : input.Ciclo <= 7 ? "intermedio" : "final";
-                datos["estado"] = "regular"; datos["ingreso"] = ""; datos["promedioPonderado"] = null; datos["creditosAprobados"] = null; datos["creditosTotales"] = null; datos["alertas"] = Array.Empty<object>(); }
+            var datos = new Dictionary<string, object?>
+            {
+                ["id"] = persona.Id,
+                ["nombres"] = input.Nombres.Trim(),
+                ["apellidos"] = input.Apellidos.Trim(),
+                ["correo"] = email,
+                ["codigo"] = input.Codigo?.Trim() ?? "",
+                ["telefono"] = "",
+                ["escuelaId"] = actor.EscuelaId
+            };
+            if (tipo == "estudiante")
+            {
+                datos["ciclo"] = input.Ciclo; datos["etapa"] = input.Ciclo is null ? "sin-informar" : input.Ciclo <= 3 ? "ingresante" : input.Ciclo <= 7 ? "intermedio" : "final";
+                datos["estado"] = "regular"; datos["ingreso"] = ""; datos["promedioPonderado"] = null; datos["creditosAprobados"] = null; datos["creditosTotales"] = null; datos["alertas"] = Array.Empty<object>();
+            }
             else { datos["departamento"] = ""; datos["categoria"] = null; datos["dedicacion"] = null; datos["activo"] = true; datos["aforoMaximo"] = null; datos["cursosAsignados"] = Array.Empty<string>(); }
             persona.DatosJson = JsonDatos.Serializar(datos); db.Personas.Add(persona);
         }

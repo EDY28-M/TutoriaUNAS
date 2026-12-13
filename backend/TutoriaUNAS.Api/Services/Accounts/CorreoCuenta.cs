@@ -26,11 +26,23 @@ public sealed class SmtpCuentaSender(IOptions<SmtpCuentaOptions> options, IDataP
             throw new InvalidOperationException("SMTP de cuentas no configurado.");
         var protectedValue = System.Text.Json.JsonSerializer.Deserialize<string>(await File.ReadAllTextAsync(smtp.PasswordFile, ct)) ?? throw new InvalidOperationException("Secreto SMTP no configurado.");
         var password = protection.CreateProtector(SecretPurpose).Unprotect(protectedValue);
-        using var message = new MailMessage { From = new MailAddress(smtp.Remitente, smtp.Nombre, Encoding.UTF8),
-            Subject = asunto, Body = contenido, BodyEncoding = Encoding.UTF8, SubjectEncoding = Encoding.UTF8, IsBodyHtml = false };
+        using var message = new MailMessage
+        {
+            From = new MailAddress(smtp.Remitente, smtp.Nombre, Encoding.UTF8),
+            Subject = asunto,
+            Body = contenido,
+            BodyEncoding = Encoding.UTF8,
+            SubjectEncoding = Encoding.UTF8,
+            IsBodyHtml = false
+        };
         message.To.Add(new MailAddress(destinatario));
-        using var client = new SmtpClient(smtp.Host, smtp.Port) { EnableSsl = true, UseDefaultCredentials = false,
-            Credentials = new NetworkCredential(smtp.Usuario, password), DeliveryMethod = SmtpDeliveryMethod.Network };
+        using var client = new SmtpClient(smtp.Host, smtp.Port)
+        {
+            EnableSsl = true,
+            UseDefaultCredentials = false,
+            Credentials = new NetworkCredential(smtp.Usuario, password),
+            DeliveryMethod = SmtpDeliveryMethod.Network
+        };
         await client.SendMailAsync(message, ct);
     }
 }
@@ -41,9 +53,18 @@ public sealed class ColaCorreoCuenta(TutoriaDbContext db, IDataProtectionProvide
     public void Agregar(string destinatario, string asunto, string cuerpo, DateTimeOffset caduca, string? usuario = null, string? reto = null)
     {
         var ahora = clock.GetUtcNow();
-        db.CorreosCuenta.Add(new() { Id = "MAIL-" + Guid.NewGuid().ToString("N"), UsuarioId = usuario, RetoId = reto,
-            Destinatario = destinatario, Asunto = asunto, ContenidoProtegido = protection.CreateProtector(Purpose).Protect(cuerpo),
-            Creado = ahora, Caduca = caduca, ProximoIntento = ahora });
+        db.CorreosCuenta.Add(new()
+        {
+            Id = "MAIL-" + Guid.NewGuid().ToString("N"),
+            UsuarioId = usuario,
+            RetoId = reto,
+            Destinatario = destinatario,
+            Asunto = asunto,
+            ContenidoProtegido = protection.CreateProtector(Purpose).Protect(cuerpo),
+            Creado = ahora,
+            Caduca = caduca,
+            ProximoIntento = ahora
+        });
     }
     public async Task CancelarRetos(string correo, string proposito, DateTimeOffset ahora, CancellationToken ct)
     {

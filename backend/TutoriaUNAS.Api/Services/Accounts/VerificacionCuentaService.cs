@@ -51,8 +51,10 @@ public sealed class VerificacionCuentaService(TutoriaDbContext db, CredencialesC
             }
             else
             {
-                var usuario = await (from c in db.CredencialesCuenta join u in db.Usuarios on c.UsuarioId equals u.Id
-                    where c.CorreoNormalizado == email && c.Rol == input.Rol && c.Verificada && u.Activo select u).SingleOrDefaultAsync(ct);
+                var usuario = await (from c in db.CredencialesCuenta
+                                     join u in db.Usuarios on c.UsuarioId equals u.Id
+                                     where c.CorreoNormalizado == email && c.Rol == input.Rol && c.Verificada && u.Activo
+                                     select u).SingleOrDefaultAsync(ct);
                 if (usuario is not null) { reto.UsuarioId = usuario.Id; reto.PersonaId = usuario.PersonaId; reto.VersionUsuario = usuario.Version; }
             }
             db.RetosCorreo.Add(reto);

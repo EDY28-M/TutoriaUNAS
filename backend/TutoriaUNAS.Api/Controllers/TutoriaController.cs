@@ -51,18 +51,24 @@ public sealed class TutoriaController(EstadoTutoriaService estado, AgendaService
             .OrderByDescending(a => a.Id).Take(200).ToArrayAsync(ct);
         var ids = registros.Select(a => a.UsuarioId).Distinct().ToArray();
         var cuentas = await (from usuario in db.Usuarios.AsNoTracking()
-            join persona in db.Personas.AsNoTracking() on usuario.PersonaId equals persona.Id
-            where ids.Contains(usuario.Id) && (actor.ConsultaInstitucional || usuario.AdminInstitucional ||
-                (usuario.EscuelaId == actor.EscuelaId && persona.EscuelaId == actor.EscuelaId))
-            select new { usuario.Id, usuario.Identificador, usuario.Rol, persona.DatosJson })
+                             join persona in db.Personas.AsNoTracking() on usuario.PersonaId equals persona.Id
+                             where ids.Contains(usuario.Id) && (actor.ConsultaInstitucional || usuario.AdminInstitucional ||
+                                 (usuario.EscuelaId == actor.EscuelaId && persona.EscuelaId == actor.EscuelaId))
+                             select new { usuario.Id, usuario.Identificador, usuario.Rol, persona.DatosJson })
             .ToDictionaryAsync(u => u.Id, ct);
         return Ok(registros.Select(registro =>
         {
             var cuenta = cuentas.GetValueOrDefault(registro.UsuarioId);
             return new
             {
-                registro.Id, registro.Fecha, registro.UsuarioId, registro.EscuelaId,
-                registro.Accion, registro.RecursoId, registro.Version, registro.Dispositivo,
+                registro.Id,
+                registro.Fecha,
+                registro.UsuarioId,
+                registro.EscuelaId,
+                registro.Accion,
+                registro.RecursoId,
+                registro.Version,
+                registro.Dispositivo,
                 identificador = cuenta?.Identificador,
                 rol = cuenta?.Rol,
                 nombre = cuenta is null ? null : $"{JsonDatos.Texto(cuenta.DatosJson, "nombres")} {JsonDatos.Texto(cuenta.DatosJson, "apellidos")}".Trim(),

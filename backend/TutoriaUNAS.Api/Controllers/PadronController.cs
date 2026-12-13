@@ -16,6 +16,7 @@ namespace TutoriaUNAS.Api.Controllers;
 [RequierePermiso("integraciones", "ver")]
 public sealed class PadronController(TutoriaDbContext db, TutoriaContext context) : ControllerBase
 {
+    private static readonly string[] CamposBusqueda = ["codigo", "apellidos", "nombres", "correo", "departamento"];
     private async Task<ActorTutoria> ExigirCoordinacion(CancellationToken ct)
     {
         var actor = await context.Actor(ct);
@@ -38,7 +39,7 @@ public sealed class PadronController(TutoriaDbContext db, TutoriaContext context
         var personas = await db.Personas.AsNoTracking().Where(p => p.Tipo == tipo && p.Id.StartsWith(prefijo) &&
             (escuelaId == "" || p.EscuelaId == escuelaId)).OrderBy(p => p.Id).Select(p => p.DatosJson).ToArrayAsync(ct);
         var coincidencias = personas.Select(JsonDatos.Elemento).Where(p => buscar.Length == 0 ||
-            CultureInfo.GetCultureInfo("es-PE").CompareInfo.IndexOf(string.Join(" ", new[] { "codigo", "apellidos", "nombres", "correo", "departamento" }
+            CultureInfo.GetCultureInfo("es-PE").CompareInfo.IndexOf(string.Join(" ", CamposBusqueda
                 .Select(k => p.TryGetProperty(k, out var v) ? v.GetString() : "")), buscar.Trim(), CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0)
             .OrderBy(p => p.GetProperty("apellidos").GetString(), StringComparer.Create(CultureInfo.GetCultureInfo("es-PE"), true)).ThenBy(p => p.GetProperty("id").GetString(), StringComparer.Ordinal).ToArray();
         const int tamano = 25;
@@ -48,8 +49,15 @@ public sealed class PadronController(TutoriaDbContext db, TutoriaContext context
             : [];
         var escuelas = await db.Catalogos.AsNoTracking().Where(c => c.Tipo == "escuelas" &&
             (actor.AdminInstitucional || c.Id == actor.EscuelaId)).Select(c => c.DatosJson).ToArrayAsync(ct);
-        return new { filas = coincidencias.Skip((actual - 1) * tamano).Take(tamano).ToArray(), total = coincidencias.Length, pagina = actual, tamano,
-            escuelas = escuelas.Select(JsonDatos.Elemento).ToArray(), importaciones = reportes.Select(JsonDatos.Elemento).ToArray() };
+        return new
+        {
+            filas = coincidencias.Skip((actual - 1) * tamano).Take(tamano).ToArray(),
+            total = coincidencias.Length,
+            pagina = actual,
+            tamano,
+            escuelas = escuelas.Select(JsonDatos.Elemento).ToArray(),
+            importaciones = reportes.Select(JsonDatos.Elemento).ToArray()
+        };
     }
 
     [HttpGet("{id}")]
@@ -65,14 +73,20 @@ public sealed class PadronController(TutoriaDbContext db, TutoriaContext context
         var matriculas = await db.Matriculas.AsNoTracking().Where(m => m.EstudianteId == id).OrderBy(m => m.SemestreId).Select(m => m.DatosJson).ToArrayAsync(ct);
         var cursos = await db.Catalogos.AsNoTracking().Where(c => c.Tipo == "cursos").Select(c => c.DatosJson).ToArrayAsync(ct);
         var mapa = cursos.Select(JsonDatos.Elemento).ToDictionary(c => c.GetProperty("id").GetString()!);
-        return new { persona = datosPersona, matriculas = matriculas.Select(m => {
-            var datos = JsonDatos.Leer<Dictionary<string, JsonElement>>(m);
-            var inscritos = datos["cursos"].EnumerateArray().Select(c => {
-                var curso = c.Deserialize<Dictionary<string, object?>>(JsonDatos.Options)!;
-                if (mapa.TryGetValue(c.GetProperty("cursoId").GetString()!, out var catalogo)) { curso["codigo"] = catalogo.GetProperty("codigo"); curso["nombre"] = catalogo.GetProperty("nombre"); }
-                return curso;
-            }).ToArray();
-            return new { semestreId = datos["semestreId"], estado = datos["estado"], cursos = inscritos };
-        }).ToArray() };
+        return new
+        {
+            persona = datosPersona,
+            matriculas = matriculas.Select(m =>
+            {
+                var datos = JsonDatos.Leer<Dictionary<string, JsonElement>>(m);
+                var inscritos = datos["cursos"].EnumerateArray().Select(c =>
+                {
+                    var curso = c.Deserialize<Dictionary<string, object?>>(JsonDatos.Options)!;
+                    if (mapa.TryGetValue(c.GetProperty("cursoId").GetString()!, out var catalogo)) { curso["codigo"] = catalogo.GetProperty("codigo"); curso["nombre"] = catalogo.GetProperty("nombre"); }
+                    return curso;
+                }).ToArray();
+                return new { semestreId = datos["semestreId"], estado = datos["estado"], cursos = inscritos };
+            }).ToArray()
+        };
     }
 }

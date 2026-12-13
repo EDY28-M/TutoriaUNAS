@@ -36,9 +36,18 @@ public static class SemillaSistema
                     if (db.Fuentes.Local.Any(f => f.Tipo == group.Name && f.Id == key) || await db.Fuentes.AnyAsync(f => f.Tipo == group.Name && f.Id == key, ct)) continue;
                     var data = item.Deserialize<Dictionary<string, object?>>(JsonDatos.Options)!;
                     data["id"] = key;
-                    db.Fuentes.Add(new() { Tipo = group.Name, Id = key, EstudianteId = estudiante.Length == 0 ? null : estudiante,
-                        TutorId = docente.Length == 0 ? null : docente, EscuelaId = scope, SemestreId = Texto(item, "semestreId"),
-                        Fuente = "Semilla ficticia de desarrollo · " + group.Name, FechaCorte = clock.GetUtcNow(), DatosJson = JsonDatos.Serializar(data) });
+                    db.Fuentes.Add(new()
+                    {
+                        Tipo = group.Name,
+                        Id = key,
+                        EstudianteId = estudiante.Length == 0 ? null : estudiante,
+                        TutorId = docente.Length == 0 ? null : docente,
+                        EscuelaId = scope,
+                        SemestreId = Texto(item, "semestreId"),
+                        Fuente = "Semilla ficticia de desarrollo · " + group.Name,
+                        FechaCorte = clock.GetUtcNow(),
+                        DatosJson = JsonDatos.Serializar(data)
+                    });
                 }
             }
         foreach (var p in await db.Periodos.ToArrayAsync(ct))
@@ -52,10 +61,23 @@ public static class SemillaSistema
             var school = Texto(a, "escuelaId");
             var responsable = personas.Values.FirstOrDefault(p => p.Tipo == "tutor" && p.EscuelaId == school && p.Activa);
             if (responsable is null) continue;
-            db.ActividadesPlan.Add(new() { Id = Texto(a, "id"), EscuelaId = school, SemestreId = Texto(a, "semestreId"), ResponsableId = responsable.Id,
-                Problematica = Texto(a, "problematica"), Objetivo = Texto(a, "objetivo"), Actividad = Texto(a, "actividad"), Meta = Texto(a, "meta"),
-                FechaInicio = Texto(a, "fechaInicio"), FechaFin = Texto(a, "fechaFin"), Evidencia = Texto(a, "evidencia"), Aprobacion = Texto(a, "aprobacion"),
-                Avance = a.GetProperty("avance").GetInt32(), Estado = Texto(a, "estado") });
+            db.ActividadesPlan.Add(new()
+            {
+                Id = Texto(a, "id"),
+                EscuelaId = school,
+                SemestreId = Texto(a, "semestreId"),
+                ResponsableId = responsable.Id,
+                Problematica = Texto(a, "problematica"),
+                Objetivo = Texto(a, "objetivo"),
+                Actividad = Texto(a, "actividad"),
+                Meta = Texto(a, "meta"),
+                FechaInicio = Texto(a, "fechaInicio"),
+                FechaFin = Texto(a, "fechaFin"),
+                Evidencia = Texto(a, "evidencia"),
+                Aprobacion = Texto(a, "aprobacion"),
+                Avance = a.GetProperty("avance").GetInt32(),
+                Estado = Texto(a, "estado")
+            });
         }
         // No se convierten correos ficticios históricos en entregas reales.
         // Los nuevos mensajes y avisos nacen exclusivamente de operaciones confirmadas.

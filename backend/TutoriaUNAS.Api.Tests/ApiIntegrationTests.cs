@@ -29,6 +29,17 @@ public sealed class ApiIntegrationTests : IClassFixture<ApiTestFactory>
         Assert.Equal("Healthy", await client.GetStringAsync("/health"));
     }
     [Fact]
+    public async Task ResponsesCarrySecurityHeaders()
+    {
+        using var client = CreateClient("Production");
+        using var response = await client.GetAsync("/health");
+        Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
+        Assert.Equal("DENY", response.Headers.GetValues("X-Frame-Options").Single());
+        Assert.Equal("frame-ancestors 'none'", response.Headers.GetValues("Content-Security-Policy").Single());
+        Assert.Equal("no-referrer", response.Headers.GetValues("Referrer-Policy").Single());
+    }
+
+    [Fact]
     public async Task ProductionDoesNotExposeDevelopmentPasswordLogin()
     {
         using var client = CreateClient("Production");

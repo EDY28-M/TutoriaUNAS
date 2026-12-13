@@ -36,9 +36,12 @@ public sealed class PostgresApp(string connection) : WebApplicationFactory<Progr
         builder.UseSetting("Tutoria:DisableDispatcher", "true");
         builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
         {
-            ["Database:Enabled"] = "true", ["ConnectionStrings:Tutoria"] = connection,
-            ["Authentication:Enabled"] = "false", ["LocalDevelopment:Enabled"] = "true",
-            ["Tutoria:ApplyMigrations"] = "false", ["Tutoria:SeedDemo"] = "false",
+            ["Database:Enabled"] = "true",
+            ["ConnectionStrings:Tutoria"] = connection,
+            ["Authentication:Enabled"] = "false",
+            ["LocalDevelopment:Enabled"] = "true",
+            ["Tutoria:ApplyMigrations"] = "false",
+            ["Tutoria:SeedDemo"] = "false",
             ["Logging:LogLevel:Default"] = "Warning"
         }));
         builder.ConfigureLogging(logging => { if (OperatingSystem.IsWindows()) logging.AddFilter<EventLogLoggerProvider>(_ => false); });
@@ -144,8 +147,12 @@ public sealed class PostgresTutoriaTests(PostgresFixture fixture) : IClassFixtur
             var option = c.TryGetProperty("opciones", out var options) ? options[0].GetString()! : "Ninguno";
             values[key] = tipo switch
             {
-                "fecha" => JsonDatos.Fecha(DateTimeOffset.UtcNow), "hora" => "12:00", "numero" => "1", "booleano" => "Sí",
-                "seleccion" or "escala" => option, "multiple" => JsonSerializer.Serialize(new[] { option }),
+                "fecha" => JsonDatos.Fecha(DateTimeOffset.UtcNow),
+                "hora" => "12:00",
+                "numero" => "1",
+                "booleano" => "Sí",
+                "seleccion" or "escala" => option,
+                "multiple" => JsonSerializer.Serialize(new[] { option }),
                 "tabla" => JsonSerializer.Serialize(new[] { c.GetProperty("columnas").EnumerateArray().ToDictionary(col => col.GetProperty("codigo").GetString()!, col => col.TryGetProperty("tipo", out var t) && t.GetString() == "numero" ? "1" : "Dato ficticio") }),
                 _ => key == "correo" ? "ficticio@example.test" : "Dato ficticio de prueba"
             };

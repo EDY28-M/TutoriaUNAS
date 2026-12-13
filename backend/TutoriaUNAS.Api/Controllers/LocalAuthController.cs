@@ -35,9 +35,10 @@ public sealed class LocalAuthController(IWebHostEnvironment environment, IConfig
         if (!environment.IsDevelopment() || !configuration.GetValue<bool>("LocalDevelopment:Enabled"))
             return cuentasHabilitadas ? Unauthorized(new ProblemDetails { Status = 401, Title = "Datos de acceso incorrectos." }) : NotFound();
         var db = HttpContext.RequestServices.GetRequiredService<TutoriaDbContext>();
-        var identifier = input.Identifier.Trim().ToLowerInvariant();
+        // Escapes LIKE wildcards so ILIKE behaves as a case-insensitive equality.
+        var identifier = input.Identifier.Trim().Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
         var candidatos = await db.Usuarios.Where(u => u.Issuer == "local-development" &&
-            u.Identificador.ToLower() == identifier && (input.Role == null || u.Rol == input.Role) && u.Activo).ToArrayAsync(ct);
+            EF.Functions.ILike(u.Identificador, identifier, "\\") && (input.Role == null || u.Rol == input.Role) && u.Activo).ToArrayAsync(ct);
         var hasher = new PasswordHasher<UsuarioEntity>();
         var coincidencias = candidatos.Where(u => u.PasswordHashDesarrollo is not null &&
             hasher.VerifyHashedPassword(u, u.PasswordHashDesarrollo, input.Password) != PasswordVerificationResult.Failed).ToArray();

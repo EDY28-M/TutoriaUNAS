@@ -12,6 +12,7 @@ namespace TutoriaUNAS.Api.Tests;
 
 public sealed class SistemaPersistenteTests(PostgresFixture fixture) : IClassFixture<PostgresFixture>
 {
+    private static readonly string[] EscuelaIis = ["E-IIS"];
     private static async Task<EstadoTutoriaDto> Estado(HttpClient c) => (await c.GetFromJsonAsync<EstadoTutoriaDto>("/api/tutoria/estado"))!;
     private static async Task<T> Ok<T>(HttpResponseMessage response)
     {
@@ -154,6 +155,16 @@ public sealed class SistemaPersistenteTests(PostgresFixture fixture) : IClassFix
     }
 
     [PostgresFact]
+    public async Task OmittedValueTypeFieldsAreRejectedInsteadOfDefaulted()
+    {
+        using var student = await fixture.Login("2023010459", "estudiante");
+        var before = (await Estado(student)).Sistema!.Contacto;
+        var sinVersion = await student.PutAsJsonAsync("/api/sistema/perfil", new { correo = "under-posting@example.test", telefono = "900000999" });
+        Assert.Equal(HttpStatusCode.BadRequest, sinVersion.StatusCode);
+        Assert.Equal(before.Correo, (await Estado(student)).Sistema!.Contacto.Correo);
+    }
+
+    [PostgresFact]
     public async Task AccountRevocationProfilePreferencesAndPeriodRulesPersist()
     {
         using var coord = await fixture.Login("coordinacion.tutoria", "coordinacion"); using var student = await fixture.Login("2023010458", "estudiante"); using var tutor = await fixture.Login("DOC-0421", "tutor");
@@ -182,7 +193,7 @@ public sealed class SistemaPersistenteTests(PostgresFixture fixture) : IClassFix
         await using (var scope = fixture.App.Services.CreateAsyncScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<TutoriaDbContext>();
-            db.Fuentes.Add(new RegistroFuenteEntity { Tipo = "campanasSalud", Id = id, EscuelaId = "E-IIS", Fuente = "Prueba ficticia aislada", FechaCorte = DateTimeOffset.UtcNow, DatosJson = JsonDatos.Serializar(new { id, tema = "Actividad ficticia QA", fecha = Fecha(15), hora = "10:00", canal = "presencial", lugar = "Sala ficticia", escuelas = new[] { "E-IIS" }, cupos = 1, inscritos = 0 }) }); await db.SaveChangesAsync();
+            db.Fuentes.Add(new RegistroFuenteEntity { Tipo = "campanasSalud", Id = id, EscuelaId = "E-IIS", Fuente = "Prueba ficticia aislada", FechaCorte = DateTimeOffset.UtcNow, DatosJson = JsonDatos.Serializar(new { id, tema = "Actividad ficticia QA", fecha = Fecha(15), hora = "10:00", canal = "presencial", lugar = "Sala ficticia", escuelas = EscuelaIis, cupos = 1, inscritos = 0 }) }); await db.SaveChangesAsync();
         }
         using var one = await fixture.Login("2023010456", "estudiante"); using var two = await fixture.Login("2023010457", "estudiante");
         var path = $"/api/sistema/campanas/{id}/inscripcion";

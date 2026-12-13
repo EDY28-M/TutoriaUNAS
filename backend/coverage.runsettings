@@ -5,6 +5,8 @@
         <Configuration>
           <Format>opencover,cobertura</Format>
           <Exclude>[*.Tests]*</Exclude>
+          <!-- Source-generator output (OpenAPI XML comments, GeneratedRegex) is not project code. -->
+          <ExcludeByFile>**/obj/**/*.cs</ExcludeByFile>
         </Configuration>
       </DataCollector>
     </DataCollectors>

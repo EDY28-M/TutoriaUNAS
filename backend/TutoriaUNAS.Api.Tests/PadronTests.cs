@@ -62,8 +62,14 @@ public sealed class PadronTests(PostgresFixture fixture) : IClassFixture<Postgre
         await using (var scope = fixture.App.Services.CreateAsyncScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<TutoriaDbContext>();
-            for (var n = 1; n <= 27; n++) db.Personas.Add(new PersonaEntity { Id = $"PAD-ALU-TEST-{n:00}", Tipo = "estudiante", EscuelaId = "E-ECO", Ciclo = null,
-                DatosJson = JsonDatos.Serializar(new { id = $"PAD-ALU-TEST-{n:00}", codigo = $"TEST-{n:00}", apellidos = "Fictício", nombres = $"Alumno {n:00}", correo = $"prueba{n}@example.invalid", escuelaId = "E-ECO", ciclo = (int?)null, promedioPonderado = (decimal?)null }) });
+            for (var n = 1; n <= 27; n++) db.Personas.Add(new PersonaEntity
+            {
+                Id = $"PAD-ALU-TEST-{n:00}",
+                Tipo = "estudiante",
+                EscuelaId = "E-ECO",
+                Ciclo = null,
+                DatosJson = JsonDatos.Serializar(new { id = $"PAD-ALU-TEST-{n:00}", codigo = $"TEST-{n:00}", apellidos = "Fictício", nombres = $"Alumno {n:00}", correo = $"prueba{n}@example.invalid", escuelaId = "E-ECO", ciclo = (int?)null, promedioPonderado = (decimal?)null })
+            });
             db.Matriculas.Add(new() { Id = "PAD-ALU-TEST-01|2026-II", EstudianteId = "PAD-ALU-TEST-01", SemestreId = "2026-II", DatosJson = JsonDatos.Serializar(new { estudianteId = "PAD-ALU-TEST-01", semestreId = "2026-II", estado = "matriculado", cursos = new[] { new { cursoId = "no-catalogado", seccion = "A", docente = "Docente ficticio", horariosOriginales = new[] { new { fila = 8, dia = "6", horas = "09-01 pm.", duracion = "0", aula = "Aula ficticia", codigoAula = "001", esHoraTeorica = "1" } } } } }) });
             await db.SaveChangesAsync();
         }

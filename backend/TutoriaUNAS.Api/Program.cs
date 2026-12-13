@@ -66,7 +66,8 @@ builder.Services.AddScoped<SistemaService>();
 builder.Services.AddScoped<ComunicacionService>();
 builder.Services.AddScoped<GestionSistemaService>();
 builder.Services.AddScoped<CalendarioService>();
-builder.Services.AddRateLimiter(options => {
+builder.Services.AddRateLimiter(options =>
+{
     options.RejectionStatusCode = 429;
     options.AddPolicy("local-login", http => RateLimitPartition.GetFixedWindowLimiter(http.Connection.RemoteIpAddress?.ToString() ?? "local", _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
     options.AddPolicy("account-mail", http => RateLimitPartition.GetFixedWindowLimiter(http.Connection.RemoteIpAddress?.ToString() ?? "local", _ => new FixedWindowRateLimiterOptions { PermitLimit = cuentas.IpCodigosPorMinuto, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
@@ -114,10 +115,11 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
         options.Audience = identity.Value.Audience;
     }
 });
-builder.Services.AddAuthorization(options => options.AddPolicy(RoleNames.TutoringAccessPolicy, policy => {
+builder.Services.AddAuthorizationBuilder().AddPolicy(RoleNames.TutoringAccessPolicy, policy =>
+{
     if (cuentas.Enabled) { policy.AddAuthenticationSchemes(SeguridadCuenta.Scheme); if (localAuth) policy.AddAuthenticationSchemes("LocalDevelopment"); if (builder.Configuration.GetValue<bool>("Authentication:Enabled")) policy.AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme); }
     policy.RequireAuthenticatedUser().RequireRole(RoleNames.Student, RoleNames.Tutor, RoleNames.Coordination);
-}));
+});
 
 var app = builder.Build();
 if (args.Contains("--protect-smtp", StringComparer.Ordinal))
@@ -154,6 +156,16 @@ else
     app.UseHsts();
     app.UseHttpsRedirection();
 }
+app.Use((context, next) =>
+{
+    // OWASP REST Security Cheat Sheet: API responses are never sniffed, framed or leak the referrer.
+    var headers = context.Response.Headers;
+    headers.XContentTypeOptions = "nosniff";
+    headers.XFrameOptions = "DENY";
+    headers.ContentSecurityPolicy = "frame-ancestors 'none'";
+    headers["Referrer-Policy"] = "no-referrer";
+    return next(context);
+});
 app.UseCors("Frontend");
 app.UseAuthentication();
 app.UseAuthorization();
@@ -161,6 +173,4 @@ app.UseRateLimiter();
 app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
 app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = c => c.Tags.Contains("ready") }).AllowAnonymous();
 app.MapControllers();
-app.Run();
-
-public partial class Program;
+await app.RunAsync();

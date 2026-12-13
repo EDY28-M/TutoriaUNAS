@@ -27,10 +27,27 @@ public sealed class CredencialesCuentaService(TutoriaDbContext db, IPasswordHash
     public UsuarioEntity Crear(PersonaEntity persona, string correo, string rol, string password, bool temporal)
     {
         var id = "CTA-" + Guid.NewGuid().ToString("N");
-        var usuario = new UsuarioEntity { Id = id, Subject = id, Issuer = SeguridadCuenta.Issuer, Rol = rol, PersonaId = persona.Id,
-            EscuelaId = persona.EscuelaId, Identificador = correo, Activo = persona.EscuelaId.Length > 0 };
-        var credencial = new CredencialCuentaEntity { UsuarioId = id, CorreoNormalizado = correo, Rol = rol, CambioObligatorio = temporal,
-            Verificada = !temporal, TemporalHasta = temporal ? clock.GetUtcNow().AddHours(48) : null, Creada = clock.GetUtcNow() };
+        var usuario = new UsuarioEntity
+        {
+            Id = id,
+            Subject = id,
+            Issuer = SeguridadCuenta.Issuer,
+            Rol = rol,
+            PersonaId = persona.Id,
+            EscuelaId = persona.EscuelaId,
+            Identificador = correo,
+            Activo = persona.EscuelaId.Length > 0
+        };
+        var credencial = new CredencialCuentaEntity
+        {
+            UsuarioId = id,
+            CorreoNormalizado = correo,
+            Rol = rol,
+            CambioObligatorio = temporal,
+            Verificada = !temporal,
+            TemporalHasta = temporal ? clock.GetUtcNow().AddHours(48) : null,
+            Creada = clock.GetUtcNow()
+        };
         CambiarPassword(credencial, password); db.Usuarios.Add(usuario); db.CredencialesCuenta.Add(credencial);
         return usuario;
     }
@@ -40,9 +57,10 @@ public sealed class CredencialesCuentaService(TutoriaDbContext db, IPasswordHash
         TutoriaError.Exigir(input.Identifier.Length <= 254 && input.Password.Length <= 128 &&
             input.Role is null or "estudiante" or "tutor" or "coordinacion", "Datos de acceso incorrectos.", 401);
         var identifier = input.Identifier.Trim().ToLowerInvariant();
-        var correos = await (from c in db.CredencialesCuenta.AsNoTracking() join u in db.Usuarios on c.UsuarioId equals u.Id
-            where (input.Role == null || c.Rol == input.Role) && (c.CorreoNormalizado == identifier || u.Identificador == identifier)
-            select c.CorreoNormalizado).Distinct().Take(2).ToArrayAsync(ct);
+        var correos = await (from c in db.CredencialesCuenta.AsNoTracking()
+                             join u in db.Usuarios on c.UsuarioId equals u.Id
+                             where (input.Role == null || c.Rol == input.Role) && (c.CorreoNormalizado == identifier || u.Identificador == identifier)
+                             select c.CorreoNormalizado).Distinct().OrderBy(c => c).Take(2).ToArrayAsync(ct);
         if (correos.Length == 0) { _ = hasher.VerifyHashedPassword(new(), DummyHash.Value, input.Password); return null; }
         TutoriaError.Exigir(correos.Length == 1, "Ingresa tu correo institucional para continuar.", 401);
         var email = correos[0];
@@ -77,8 +95,19 @@ public sealed class CredencialesCuentaService(TutoriaDbContext db, IPasswordHash
             TutoriaError.Exigir(cred.TemporalHasta > ahora, "La contraseña temporal venció. Solicita una nueva a coordinación.", 409);
             await cola.CancelarRetos(email, "activacion", ahora, ct);
             var prueba = SeguridadCuenta.Aleatorio();
-            db.RetosCorreo.Add(new() { Id = SeguridadCuenta.Aleatorio(), Correo = email, Rol = user.Rol, Proposito = "activacion",
-                UsuarioId = user.Id, PersonaId = user.PersonaId, VersionUsuario = user.Version, PruebaHash = SeguridadCuenta.Hash(prueba), Creado = ahora, Expira = ahora.AddMinutes(15) });
+            db.RetosCorreo.Add(new()
+            {
+                Id = SeguridadCuenta.Aleatorio(),
+                Correo = email,
+                Rol = user.Rol,
+                Proposito = "activacion",
+                UsuarioId = user.Id,
+                PersonaId = user.PersonaId,
+                VersionUsuario = user.Version,
+                PruebaHash = SeguridadCuenta.Hash(prueba),
+                Creado = ahora,
+                Expira = ahora.AddMinutes(15)
+            });
             decision = new(Activacion: new(true, prueba, email, 900, user.Rol));
         }
         else if (user.EscuelaId.Length == 0) decision = new(PendienteVinculacion: true);

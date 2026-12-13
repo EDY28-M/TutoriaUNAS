@@ -25,24 +25,35 @@ public sealed class AdministracionInstitucionalTests(PostgresFixture fixture) : 
             var db = scope.ServiceProvider.GetRequiredService<TutoriaDbContext>();
             var coordinador = new UsuarioEntity
             {
-                Id = "COORD-LOCAL-PRUEBA", Subject = "COORD-LOCAL-PRUEBA", Issuer = "local-development",
-                Rol = "coordinacion", PersonaId = "DOC-0422", EscuelaId = "E-IIS", Identificador = "coord.escuela.prueba"
+                Id = "COORD-LOCAL-PRUEBA",
+                Subject = "COORD-LOCAL-PRUEBA",
+                Issuer = "local-development",
+                Rol = "coordinacion",
+                PersonaId = "DOC-0422",
+                EscuelaId = "E-IIS",
+                Identificador = "coord.escuela.prueba"
             };
             coordinador.PasswordHashDesarrollo = new PasswordHasher<UsuarioEntity>().HashPassword(coordinador, "tutoria2026");
             db.Usuarios.Add(coordinador);
             db.Personas.Add(new()
             {
-                Id = personaId, Tipo = "estudiante", EscuelaId = escuela,
+                Id = personaId,
+                Tipo = "estudiante",
+                EscuelaId = escuela,
                 DatosJson = JsonDatos.Serializar(new { id = personaId, escuelaId = escuela, nombres = "Alumno", apellidos = "Ficticio" })
             });
             db.Personas.Add(new()
             {
-                Id = docenteId, Tipo = "tutor", EscuelaId = escuela,
+                Id = docenteId,
+                Tipo = "tutor",
+                EscuelaId = escuela,
                 DatosJson = JsonDatos.Serializar(new { id = docenteId, escuelaId = escuela, nombres = "Docente", apellidos = "Ficticio", aforoMaximo = 10 })
             });
             db.Personas.Add(new()
             {
-                Id = personaManualId, Tipo = "estudiante", EscuelaId = escuela,
+                Id = personaManualId,
+                Tipo = "estudiante",
+                EscuelaId = escuela,
                 DatosJson = JsonDatos.Serializar(new { id = personaManualId, escuelaId = escuela, nombres = "Alumno", apellidos = "De prueba" })
             });
             await db.SaveChangesAsync();
