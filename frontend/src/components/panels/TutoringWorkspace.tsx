@@ -104,7 +104,7 @@ export function TutoringWorkspace() {
     );
   function abrir(registro: Instrumento) {
     if (API_MODE && ['F06', 'F07'].includes(registro.formato) && registro.sesionId) {
-      navegar(`/tutor/asistencias?sesion=${encodeURIComponent(registro.sesionId)}`);
+      void navegar(`/tutor/asistencias?sesion=${encodeURIComponent(registro.sesionId)}`);
       return;
     }
     setAbierto(registro);
@@ -113,7 +113,7 @@ export function TutoringWorkspace() {
   }
   function preparar(codigo: CodigoFormato) {
     if (API_MODE && ['F06', 'F07'].includes(codigo)) {
-      navegar('/tutor/asistencias');
+      void navegar('/tutor/asistencias');
       return;
     }
     const existente = propios.find((r) => r.formato === codigo && ['F02', 'F09'].includes(codigo));
@@ -181,7 +181,7 @@ export function TutoringWorkspace() {
     abrir({
       id: `INST-${formato}-${crypto.randomUUID()}`,
       formato,
-      semestreId: semestreActual,
+      semestreId: semestreActual(),
       tutorId: user.id,
       estudianteId,
       sesionId: null,

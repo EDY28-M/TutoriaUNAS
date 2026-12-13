@@ -86,10 +86,10 @@ export function StudentDocuments() {
       : [
           {
             id: 'CONST-TUTORIA',
-            periodo: semestreActual,
+            periodo: semestreActual(),
             tipo: 'constancia',
             titulo: 'Constancia de participación en el Programa de Tutoría',
-            referencia: `CONST-${semestreActual}-TUTORIA`,
+            referencia: `CONST-${semestreActual()}-TUTORIA`,
             fecha: '2026-10-14',
             estado: 'aprobado',
             detalle:
@@ -98,10 +98,10 @@ export function StudentDocuments() {
           },
           {
             id: 'CONST-MATRICULA',
-            periodo: semestreActual,
+            periodo: semestreActual(),
             tipo: 'constancia',
             titulo: 'Constancia de matrícula del semestre',
-            referencia: `CONST-${semestreActual}-MATRICULA`,
+            referencia: `CONST-${semestreActual()}-MATRICULA`,
             fecha: '2026-08-22',
             estado: 'aprobado',
             detalle: 'Emitida por la DIAA a partir del registro de matrícula.',
@@ -260,7 +260,7 @@ export function StudentDocuments() {
         <CardHead
           title="Mis archivos"
           description={`${documentos.length} ${documentos.length === 1 ? 'archivo' : 'archivos'} · ${descargables.length} con descarga disponible`}
-          actions={<Badge>{semestreActual}</Badge>}
+          actions={<Badge>{semestreActual()}</Badge>}
         />
         <CardBody>
           <DataTable
@@ -338,7 +338,7 @@ export function StudentDocuments() {
               </div>
               <div>
                 <dt>Periodo</dt>
-                <dd>{semestreActual}</dd>
+                <dd>{semestreActual()}</dd>
               </div>
             </dl>
             {!abierto.descargable ? (

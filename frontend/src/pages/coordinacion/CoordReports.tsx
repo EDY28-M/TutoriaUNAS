@@ -142,7 +142,7 @@ export function CoordReports() {
   const idSemestre = useId();
 
   const [escuelaId, setEscuelaId] = useState(portal.escuelaId);
-  const [semestreId, setSemestreId] = useState(semestreActual);
+  const [semestreId, setSemestreId] = useState(semestreActual());
 
   const porEscuela = useMemo<Indicadores[]>(
     () =>

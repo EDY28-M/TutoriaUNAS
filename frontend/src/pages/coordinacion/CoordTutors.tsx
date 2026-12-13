@@ -89,7 +89,7 @@ export function CoordTutors() {
     const porEscuela = new Map(periodos?.map((p) => [p.escuelaId, p.semestreId]));
     return docentes
       .map((docente) =>
-        filaDeTutor(docente, portal, porEscuela.get(docente.escuelaId) ?? semestreActual),
+        filaDeTutor(docente, portal, porEscuela.get(docente.escuelaId) ?? semestreActual()),
       )
       .sort((a, b) => a.docente.apellidos.localeCompare(b.docente.apellidos, 'es'));
   }, [docentes, periodos, portal]);
@@ -163,7 +163,7 @@ export function CoordTutors() {
 
   const detalleFila = filas.find((fila) => fila.docente.id === detalle?.id);
   const semestreDetalle =
-    periodos?.find((p) => p.escuelaId === detalle?.escuelaId)?.semestreId ?? semestreActual;
+    periodos?.find((p) => p.escuelaId === detalle?.escuelaId)?.semestreId ?? semestreActual();
   const tutoradosDelDetalle = detalle
     ? portal.tutorados.filter(
         (a) =>
@@ -318,7 +318,7 @@ export function CoordTutors() {
           title="Directorio de tutores"
           actions={
             <span className="directory-result">
-              {portal.institucional ? 'Todas las escuelas' : `Semestre ${semestreActual}`}
+              {portal.institucional ? 'Todas las escuelas' : `Semestre ${semestreActual()}`}
             </span>
           }
         />
@@ -372,7 +372,7 @@ export function CoordTutors() {
             <DataTable<FilaTutor>
               rows={filtro.filtrados}
               columns={columnas}
-              caption={`Registro de docentes tutores · semestre ${semestreActual}`}
+              caption={`Registro de docentes tutores · semestre ${semestreActual()}`}
               rowKey={(fila) => fila.docente.id}
               pageSize={10}
               pagination="auto"

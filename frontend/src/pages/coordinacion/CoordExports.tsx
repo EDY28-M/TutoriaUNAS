@@ -193,7 +193,7 @@ export function CoordExports() {
           {
             id: 'cierre',
             nombre: 'Cierre del semestre',
-            cantidad: completados.filter((d) => d.semestreId === semestreActual).length,
+            cantidad: completados.filter((d) => d.semestreId === semestreActual()).length,
           },
         ]}
         value={vista}
@@ -238,7 +238,7 @@ export function CoordExports() {
 
       {vista === 'cierre' ? (
         <CierreSemestre
-          semestreId={semestreActual}
+          semestreId={semestreActual()}
           momento={momento}
           asignaciones={portal.tutorados}
           sesiones={portal.sesiones}

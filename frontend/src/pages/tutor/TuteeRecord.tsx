@@ -85,7 +85,7 @@ export function TuteeRecord() {
   const navegar = useNavigate();
   function abrirRegistro(tipo: 'sesion' | 'derivacion') {
     if (API_MODE)
-      navegar(
+      void navegar(
         tipo === 'sesion'
           ? `/tutor/sesiones?accion=programar&estudiante=${encodeURIComponent(estudianteId ?? '')}`
           : `/tutor/instrumentos?crear=F12&estudiante=${encodeURIComponent(estudianteId ?? '')}`,
@@ -102,7 +102,7 @@ export function TuteeRecord() {
     (asignacion) =>
       asignacion.estudianteId === estudianteId &&
       asignacion.tutorId === portal.docente?.id &&
-      asignacion.semestreId === semestreActual &&
+      asignacion.semestreId === semestreActual() &&
       asignacion.estado === 'activa',
   );
   if (!estudiante || !asignado) {
@@ -284,7 +284,7 @@ export function TuteeRecord() {
   return (
     <>
       <PageHeading
-        eyebrow={`Expediente tutorial · ${escuelaDe(estudiante.escuelaId)} · Semestre ${semestreActual}`}
+        eyebrow={`Expediente tutorial · ${escuelaDe(estudiante.escuelaId)} · Semestre ${semestreActual()}`}
         title={nombreCompleto(estudiante)}
         description={`Código ${estudiante.codigo} · ciclo ${estudiante.ciclo ?? 'sin informar'} (${etiquetaEtapa(estudiante.etapa) ?? 'etapa por definir'}) · ${asignacion?.grupo ?? 'sin grupo'} · datos consultados al ${formatFecha(HOY_ISO)}.`}
         actions={
@@ -1018,7 +1018,7 @@ export function TuteeRecord() {
               </div>
               <div>
                 <dt>Semestre</dt>
-                <dd>{semestreActual}</dd>
+                <dd>{semestreActual()}</dd>
               </div>
             </dl>
           </div>

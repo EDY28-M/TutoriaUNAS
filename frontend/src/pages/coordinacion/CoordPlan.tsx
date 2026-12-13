@@ -59,9 +59,9 @@ export function CoordPlan() {
   const actividades = (API_MODE ? persistidas : actividadesPlan).filter(
     (a) =>
       (!escuelaId || a.escuelaId === escuelaId) &&
-      a.semestreId === (periodos.get(a.escuelaId) ?? semestreActual),
+      a.semestreId === (periodos.get(a.escuelaId) ?? semestreActual()),
   );
-  const plan = registros.find((r) => r.formato === 'F01' && r.semestreId === semestreActual);
+  const plan = registros.find((r) => r.formato === 'F01' && r.semestreId === semestreActual());
   const filtros = portal.institucional
     ? [
         ...FILTROS,
@@ -178,7 +178,7 @@ export function CoordPlan() {
         description={
           portal.institucional
             ? 'Actividades de todas las escuelas.'
-            : `${semestreActual} · ${escuelaDe(escuelaId)}`
+            : `${semestreActual()} · ${escuelaDe(escuelaId)}`
         }
         actions={
           API_MODE && (
@@ -382,7 +382,7 @@ export function CoordPlan() {
           <div className="stack">
             <div className="directory-controls">
               <EtapaSelector momento={momento} />
-              <Badge tone="info">{semestreActual}</Badge>
+              <Badge tone="info">{semestreActual()}</Badge>
             </div>
             <GuidedInstrumentForm
               key={plan.id}

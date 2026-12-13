@@ -486,7 +486,13 @@ function WeekView({
                 .filter(Boolean)
                 .join(' ');
               return (
-                <div key={iso} className={clases} onClick={() => onSeleccionar(iso)}>
+                // Pointer shortcut only: the day header button is the accessible control.
+                <div
+                  key={iso}
+                  className={clases}
+                  role="presentation"
+                  onClick={() => onSeleccionar(iso)}
+                >
                   {horas.map((hora) => (
                     <span key={hora} className="calendar__slot" />
                   ))}
@@ -614,7 +620,13 @@ function MonthView({
             .filter(Boolean)
             .join(' ');
           return (
-            <div key={celda.iso} className={clases} onClick={() => onSeleccionar(celda.iso)}>
+            // Pointer shortcut only: the inner day button is the accessible control.
+            <div
+              key={celda.iso}
+              className={clases}
+              role="presentation"
+              onClick={() => onSeleccionar(celda.iso)}
+            >
               <button
                 type="button"
                 className="calendar__day-select"

@@ -78,7 +78,7 @@ export function EditorActividad({
   const id = useId();
   const puedeEliminar = usePermiso('planes', 'eliminar');
   const periodo = useSistema()?.configuracionPeriodo;
-  const sem = semestres.find((s) => s.id === semestreActual);
+  const sem = semestres.find((s) => s.id === semestreActual());
   const [datos, setDatos] = useState(() =>
     actividad
       ? { ...actividad }

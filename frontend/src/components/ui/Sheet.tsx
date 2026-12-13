@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { X } from './icons';
+import { useDesplazable } from '../../hooks/useDesplazable';
 
 interface SheetProps {
   title: string;
@@ -26,6 +27,7 @@ export function Sheet({
   className = '',
 }: SheetProps) {
   const dialogo = useRef<HTMLDialogElement>(null);
+  const [observar, tabulable] = useDesplazable<HTMLDivElement>();
   const tituloId = useId();
 
   useEffect(() => {
@@ -79,7 +81,7 @@ export function Sheet({
           <X aria-hidden="true" />
         </button>
       </header>
-      <div className="sheet__body app-scroll" tabIndex={0}>
+      <div ref={observar} className="sheet__body app-scroll" tabIndex={tabulable}>
         {children}
       </div>
       {footer && <footer className="sheet__foot">{footer}</footer>}

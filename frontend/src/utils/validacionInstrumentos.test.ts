@@ -8,7 +8,9 @@ import {
   serializarFormulario,
 } from './validacionInstrumentos';
 
+const f03 = definicionPorCodigo('F03')!;
 const f04 = definicionPorCodigo('F04')!;
+const f08 = definicionPorCodigo('F08')!;
 const f06 = definicionPorCodigo('F06')!;
 
 describe('esquemas Zod de los instrumentos', () => {
@@ -39,6 +41,27 @@ describe('esquemas Zod de los instrumentos', () => {
     const visibles = erroresInstrumento(f04, { expectativas: 'No', transporte: 'Otro' });
     expect(visibles.motivoExpectativas).toContain('Completa');
     expect(visibles.transporte__otro).toContain('otra respuesta');
+  });
+  it('aplica los rangos de dominio del promedio, las horas de estudio y el texto de Otro', () => {
+    expect(erroresInstrumento(f03, { promedioSecundaria: '21', horasEstudio: '25' })).toMatchObject(
+      {
+        promedioSecundaria: 'El promedio debe estar entre 0 y 20.',
+        horasEstudio: 'Un día tiene como máximo 24 horas.',
+      },
+    );
+    expect(
+      erroresInstrumento(f04, { transporte: 'Otro', transporte__otro: 'x'.repeat(201) }),
+    ).toMatchObject({ transporte__otro: 'Usa como máximo 200 caracteres.' });
+  });
+  it('exige que la cita de seguimiento sea futura y termine después de empezar', () => {
+    const errores = erroresInstrumento(f08, {
+      resultado: 'Se programa nueva cita para seguimiento',
+      proximaCita: '2020-01-01',
+      horaCita: '10:00',
+      horaFinCita: '09:00',
+    });
+    expect(errores.proximaCita).toBe('La cita de seguimiento no puede estar en el pasado.');
+    expect(errores.horaFinCita).toBe('La hora de fin debe ser posterior al inicio.');
   });
   it('rechaza una opción inventada, números inválidos, horas y fechas imposibles', () => {
     expect(

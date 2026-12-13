@@ -24,10 +24,10 @@ const institutional: TeacherCalendarBlock[] = bloquesTutoria.map((block) => ({
   tutorId: block.tutorId,
   kind: 'tutoria',
   title: 'Tutoría',
-  semesterId: semestreActual,
+  semesterId: semestreActual(),
   days: [block.dia],
   dateFrom: block.vigenciaInicio,
-  dateTo: block.vigenciaFin ?? semestres.find((term) => term.id === semestreActual)!.fin,
+  dateTo: block.vigenciaFin ?? semestres.find((term) => term.id === semestreActual())!.fin,
   startTime: block.horaInicio,
   endTime: block.horaFin,
   location: block.lugar,
@@ -104,7 +104,7 @@ export class BrowserTeacherCalendarService implements TeacherCalendarService {
       ...parsed,
       id:
         id ??
-        `CB-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`}`,
+        `CB-${globalThis.crypto.randomUUID?.() ?? `${Date.now()}-${globalThis.crypto.getRandomValues(new Uint32Array(2)).join('')}`}`,
       tutorId: actor.id,
       createdAt: existing?.createdAt ?? new Date().toISOString(),
     };

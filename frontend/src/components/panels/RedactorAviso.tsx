@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import type { KeyboardEvent } from 'react';
 import { useSistema } from '../../hooks/useSistema';
 import { usePermiso } from '../../hooks/usePermiso';
 import { mutarSistema } from '../../services/apiSistema';
@@ -57,11 +58,19 @@ export function RedactorAviso({
     normalizar(`${opcion.nombre} ${opcion.rol}`).includes(normalizar(buscarDestinatario.trim())),
   );
   const editando = aviso?.editable && !copiar;
+  // Escape closes the open list without closing the sheet that contains it.
+  function cerrarConEscape(e: KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'Escape' && busquedaAbierta) {
+      e.preventDefault();
+      e.stopPropagation();
+      setBusquedaAbierta(false);
+    }
+  }
   const destino = editando ? `mensajes/${encodeURIComponent(aviso.id)}` : 'mensajes';
   return (
     <Sheet
       title={editando ? 'Editar aviso' : 'Redactar aviso'}
-      description={`Tutoría · ${semestreActual}`}
+      description={`Tutoría · ${semestreActual()}`}
       onClose={onCerrar}
       wide
       className="coord-form-sheet coord-notice-sheet"
@@ -120,13 +129,6 @@ export function RedactorAviso({
               if (!e.currentTarget.contains(e.relatedTarget as Node | null))
                 setBusquedaAbierta(false);
             }}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape' && busquedaAbierta) {
-                e.preventDefault();
-                e.stopPropagation();
-                setBusquedaAbierta(false);
-              }
-            }}
           >
             <input
               id={`${id}-dest`}
@@ -137,6 +139,7 @@ export function RedactorAviso({
               onFocus={() => setBusquedaAbierta(true)}
               onClick={() => setBusquedaAbierta(true)}
               onChange={(e) => setBuscarDestinatario(e.target.value)}
+              onKeyDown={cerrarConEscape}
             />
             {busquedaAbierta && (
               <div
@@ -149,6 +152,7 @@ export function RedactorAviso({
                     <input
                       type="checkbox"
                       checked={destinatarios.includes(o.id)}
+                      onKeyDown={cerrarConEscape}
                       onChange={(e) =>
                         setDestinatarios((actuales) =>
                           e.target.checked
@@ -194,7 +198,7 @@ export function RedactorAviso({
               if (e.target.value) {
                 setAsunto(e.target.value);
                 setCuerpo(
-                  `${e.target.value} · semestre ${semestreActual}. Revisa las actividades pendientes en tu portal de tutoría y comunícate con tu docente tutor si necesitas orientación.`,
+                  `${e.target.value} · semestre ${semestreActual()}. Revisa las actividades pendientes en tu portal de tutoría y comunícate con tu docente tutor si necesitas orientación.`,
                 );
               }
             }}

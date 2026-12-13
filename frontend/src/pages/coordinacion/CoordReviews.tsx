@@ -284,7 +284,7 @@ export function CoordReviews() {
   return (
     <DirectoryPage>
       <PageHeading
-        eyebrow={`Coordinación de tutoría · Revisión de informes · Semestre ${semestreActual}`}
+        eyebrow={`Coordinación de tutoría · Revisión de informes · Semestre ${semestreActual()}`}
         title="Revisar informes"
         description="Revisa los informes 01 y 02. Puedes aprobarlos o pedir correcciones."
       />
@@ -292,7 +292,7 @@ export function CoordReviews() {
       <Card>
         <CardHead
           title="Bandeja de informes"
-          actions={<Badge tone="info">{semestreActual}</Badge>}
+          actions={<Badge tone="info">{semestreActual()}</Badge>}
         />
         <CardBody>
           <div className="stack">
@@ -331,7 +331,7 @@ export function CoordReviews() {
                 <DataTable<FilaRevision>
                   rows={porTab[id]}
                   columns={columnas}
-                  caption={`Informes 01 y 02 en estado ${id} · semestre ${semestreActual}`}
+                  caption={`Informes 01 y 02 en estado ${id} · semestre ${semestreActual()}`}
                   rowKey={(fila) => fila.instrumento.id}
                   pageSize={8}
                   pagination="auto"

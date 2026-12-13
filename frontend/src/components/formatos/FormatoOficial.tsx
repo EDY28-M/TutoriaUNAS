@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useDesplazable } from '../../hooks/useDesplazable';
 import type { ComponentType, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { CodigoFormato } from '../../types/domain';
@@ -51,6 +52,7 @@ export function VistaPreviaHojas({
 }) {
   const marco = useRef<HTMLDivElement>(null);
   const [escala, setEscala] = useState(1);
+  const [observar, tabulable] = useDesplazable(marco);
   useEffect(() => {
     const elemento = marco.current;
     if (!elemento || typeof ResizeObserver === 'undefined') return;
@@ -62,7 +64,13 @@ export function VistaPreviaHojas({
     return () => observador.disconnect();
   }, []);
   return (
-    <div ref={marco} className="fo-vista" role="region" aria-label={etiqueta} tabIndex={0}>
+    <div
+      ref={observar}
+      className="fo-vista"
+      role="region"
+      aria-label={etiqueta}
+      tabIndex={tabulable}
+    >
       <div className="fo-vista__hojas" style={{ zoom: escala }}>
         {children}
       </div>

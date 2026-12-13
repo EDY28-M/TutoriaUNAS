@@ -52,6 +52,8 @@ export function RowActions({ children, label }: { children: ReactNode; label: st
         ref={menu}
         popover="auto"
         className="ui-row-actions"
+        // Delegated close after any item; the items themselves are the interactive controls.
+        role="presentation"
         onToggle={(event) => setOpen(event.currentTarget.matches(':popover-open'))}
         onClick={() => menu.current?.hidePopover()}
       >

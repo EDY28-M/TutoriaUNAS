@@ -106,7 +106,7 @@ export function usePortal(): Portal {
         // El tutorado solo responde los instrumentos cuyo actor es él mismo
         // (entrevistas 03, 04 o 05 y evaluaciones 10 y 11). Los formatos que
         // llena el docente tutor pertenecen a su bandeja, no a la del tutorado.
-        instrumentos = formulariosVigentes(todosInstrumentos, estudiante.ciclo, semestreActual)
+        instrumentos = formulariosVigentes(todosInstrumentos, estudiante.ciclo, semestreActual())
           .filter((item) => item.estudianteId === estudiante!.id)
           .filter((instrumento) => definicionPorCodigo(instrumento.formato)?.actor === 'tutorado');
         derivaciones = derivacionesDe(estudiante.id);

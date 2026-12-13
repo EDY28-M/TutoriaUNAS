@@ -96,7 +96,7 @@ export function StudentInstrumentFill() {
   const guardar = async (respuestas: Record<string, string>, enviar: boolean, version?: number) => {
     const guardado = await persistirFormulario(registro, respuestas, user, enviar, version);
     if (enviar)
-      navegar('/estudiante/instrumentos', {
+      void navegar('/estudiante/instrumentos', {
         replace: true,
         state: {
           aviso: evaluacion

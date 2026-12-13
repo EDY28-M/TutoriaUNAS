@@ -37,7 +37,7 @@ export const matriculas: Matricula[] = estudiantes.map((estudiante) => {
   const seleccion = [...delCiclo, ...otros].slice(0, estudiante.etapa === 'ingresante' ? 5 : 6);
   return {
     estudianteId: estudiante.id,
-    semestreId: semestreActual,
+    semestreId: semestreActual(),
     fecha: `2026-08-${String(entre(seed, 17, 28)).padStart(2, '0')}`,
     estado:
       estudiante.estado === 'reserva'
@@ -59,7 +59,7 @@ export const matriculas: Matricula[] = estudiantes.map((estudiante) => {
 
 export const resumenesAcademicos: ResumenAcademico[] = estudiantes.map((estudiante) => ({
   estudianteId: estudiante.id,
-  semestreId: semestreActual,
+  semestreId: semestreActual(),
   promedioPonderado: estudiante.promedioPonderado,
   creditosMatriculados:
     matriculas

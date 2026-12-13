@@ -89,7 +89,7 @@ export function StudentRecord() {
       <PageHeading
         eyebrow={`Estudiante · ${escuelaDe(estudiante.escuelaId)}`}
         title="Mis estudios"
-        description={`Semestre ${semestreActual} · Ciclo ${estudiante.ciclo ?? 'sin informar'}`}
+        description={`Semestre ${semestreActual()} · Ciclo ${estudiante.ciclo ?? 'sin informar'}`}
       />
       <MetricGroup label="Resumen académico">
         <Stat
@@ -131,7 +131,7 @@ export function StudentRecord() {
       <TabPanel id="matricula" activo={pestana}>
         <Card>
           <CardHead
-            title={`Matrícula ${semestreActual}`}
+            title={`Matrícula ${semestreActual()}`}
             description={`${cursosMatriculados.length} cursos${cursosMatriculados.every((c) => c.creditos !== null) ? ` · ${creditosMatriculados} créditos` : ''}`}
             actions={<StatusBadge estado={matricula?.estado ?? 'no-matriculado'} />}
           />

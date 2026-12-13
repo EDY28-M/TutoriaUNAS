@@ -189,7 +189,10 @@ function AuditoriaDemostracion() {
   );
 
   const accionesDisponibles = useMemo(
-    () => [...new Set(eventosAuditoria.map((evento) => evento.accion))].sort(),
+    () =>
+      [...new Set(eventosAuditoria.map((evento) => evento.accion))].sort((a, b) =>
+        a.localeCompare(b),
+      ),
     [],
   );
 
@@ -249,7 +252,7 @@ function AuditoriaDemostracion() {
   function exportar() {
     const filas: string[][] = [
       ['Auditoría y trazabilidad · Sistema de Tutoría UNAS'],
-      ['Corresponde a', `${escuelaDe(portal.escuelaId)} · semestre ${semestreActual}`],
+      ['Corresponde a', `${escuelaDe(portal.escuelaId)} · semestre ${semestreActual()}`],
       ['Registros exportados', String(visibles.length)],
       [],
       ['ID', 'Fecha', 'Actor', 'Rol', 'Acción', 'Entidad', 'Detalle', 'IP de origen', 'Descarga'],
@@ -269,7 +272,7 @@ function AuditoriaDemostracion() {
     }
     // Se codifica antes de descargar para verificar el contenido exportado.
     const contenido = encodeCsv(filas);
-    if (contenido.length > 0) downloadCsv(filas, `auditoria-tutoria-${semestreActual}.csv`);
+    if (contenido.length > 0) downloadCsv(filas, `auditoria-tutoria-${semestreActual()}.csv`);
   }
 
   const columnas: Column<EventoAuditoria>[] = [
@@ -354,7 +357,7 @@ function AuditoriaDemostracion() {
   return (
     <DirectoryPage>
       <PageHeading
-        eyebrow={`Gestión institucional · Auditoría y historial de cambios · Semestre ${semestreActual}`}
+        eyebrow={`Gestión institucional · Auditoría y historial de cambios · Semestre ${semestreActual()}`}
         title="Historial de cambios"
         description="Revisa quién consultó, cambió o descargó información y cuándo lo hizo."
         actions={

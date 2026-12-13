@@ -199,7 +199,7 @@ export function StudentTutor() {
                 </div>
                 <div>
                   <dt>Semestre</dt>
-                  <dd>{asignacion?.semestreId ?? semestreActual}</dd>
+                  <dd>{asignacion?.semestreId ?? semestreActual()}</dd>
                 </div>
               </dl>
               <dl className="student-tutor__assignment-details">

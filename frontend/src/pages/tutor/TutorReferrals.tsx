@@ -278,12 +278,12 @@ export function TutorReferrals() {
   return (
     <div className="tutor-referrals">
       <PageHeading
-        eyebrow={`Docente tutor · ${escuelaDe(docente.escuelaId)} · Semestre ${semestreActual}`}
+        eyebrow={`Docente tutor · ${escuelaDe(docente.escuelaId)} · Semestre ${semestreActual()}`}
         title={enSeguimiento ? 'Seguimiento de solicitudes' : 'Solicitudes de apoyo'}
         description={
           enSeguimiento
-            ? `Citas, atenciones y seguimiento · ${semestreActual}`
-            : `${semestreActual} · ${escuelaDe(docente.escuelaId)} · Atención especializada`
+            ? `Citas, atenciones y seguimiento · ${semestreActual()}`
+            : `${semestreActual()} · ${escuelaDe(docente.escuelaId)} · Atención especializada`
         }
         actions={
           <>

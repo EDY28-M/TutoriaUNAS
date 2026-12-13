@@ -255,13 +255,16 @@ export function hojasDe(documentos: DocumentoFormato[]): number {
 }
 
 function aSlug(texto: string): string {
-  return texto
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 60);
+  return (
+    texto
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      // Consecutive separators are already collapsed above, so trimming one dash per edge is enough.
+      .replace(/^-|-$/g, '')
+      .slice(0, 60)
+  );
 }
 
 /** Nombre sugerido del PDF: el navegador lo toma del título del documento. */

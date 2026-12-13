@@ -129,7 +129,7 @@ estudiantes.forEach((estudiante, indice) => {
     formato: 'F12',
     estudianteId: estudiante.id,
     tutorId: asignacion.tutorId,
-    semestreId: semestreActual,
+    semestreId: semestreActual(),
     area: base.area,
     motivo: base.motivo,
     detalle: base.detalle,

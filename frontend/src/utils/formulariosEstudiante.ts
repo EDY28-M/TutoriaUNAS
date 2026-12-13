@@ -71,7 +71,7 @@ export function formulariosDelEstudiante(
   momento: MomentoTutoria,
   ahora = Date.now(),
 ): FormularioEstudiante[] {
-  return formulariosVigentes(registros, ciclo, semestreActual)
+  return formulariosVigentes(registros, ciclo, semestreActual())
     .filter(
       (r) =>
         (ciclo !== null && r.formato === formatoInicial(ciclo)) || esEvaluacionSesion(r.formato),

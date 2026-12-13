@@ -256,7 +256,7 @@ export function precargarInstrumentoConOrigen(
   const identidad: Record<string, string> = {
     nombreTutor: docente ? nombreCompleto(docente) : '',
     telefonoTutor: docente?.telefono ?? '',
-    semestre: instrumento.semestreId || semestreActual,
+    semestre: instrumento.semestreId || semestreActual(),
     fecha: instrumento.enviado ?? fechaTutoria(),
     ...(estudiante
       ? {

@@ -29,9 +29,9 @@ export function CoordSemesters() {
   const [vista, setVista] = useState('fechas');
   const [editar, setEditar] = useState(false);
   const [evento, setEvento] = useState<EventoCalendario | null>(null);
-  const seleccionado = eleccion ?? semestreActual;
+  const seleccionado = eleccion ?? semestreActual();
   const semestre = semestres.find((s) => s.id === seleccionado);
-  const config = seleccionado === semestreActual ? sistema?.configuracionPeriodo : null;
+  const config = seleccionado === semestreActual() ? sistema?.configuracionPeriodo : null;
   if (!semestre) return <EmptyState title="Sin semestres registrados" />;
 
   const inicio = config?.inicio ?? semestre.inicio;

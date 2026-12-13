@@ -93,7 +93,7 @@ export function AccountProfile({ user, portal }: { user: DemoUser; portal: Porta
           )}
           <span>
             <i className="fa-regular fa-calendar" aria-hidden="true" />
-            {semestreActual}
+            {semestreActual()}
           </span>
         </div>
         <div className="profile-activity" aria-label="Accesos de tu perfil">

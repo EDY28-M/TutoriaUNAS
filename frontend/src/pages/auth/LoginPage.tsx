@@ -50,7 +50,7 @@ export function LoginPage() {
       await login({ identifier: values.identifier, password: values.password }, values.remember);
     } catch (error) {
       if (error instanceof ActivacionRequerida) {
-        navigate('/verificar-cuenta', { replace: true });
+        void navigate('/verificar-cuenta', { replace: true });
         return;
       }
       setBusy(false);

@@ -27,7 +27,7 @@ function entrevistaEnviada(estudianteId: string): Instrumento {
   return {
     id: `INST-F04-${estudianteId}`,
     formato: 'F04',
-    semestreId: semestreActual,
+    semestreId: semestreActual(),
     tutorId: 'DOC-0422',
     estudianteId,
     sesionId: null,
@@ -92,7 +92,7 @@ describe('CoordExports', () => {
         id: 'ASG-1',
         estudianteId: estudiante.id,
         tutorId: 'DOC-0422',
-        semestreId: semestreActual,
+        semestreId: semestreActual(),
         escuelaId: estudiante.escuelaId,
         grupo: 'G-01',
         fechaInicio: '2026-09-01',
@@ -111,7 +111,7 @@ describe('CoordExports', () => {
     fireEvent.click(screen.getByRole('button', { name: /Cierre del semestre/ }));
     // Título del panel y título de la portada en la vista previa.
     expect(
-      screen.getAllByRole('heading', { name: `Avance del semestre ${semestreActual}` }),
+      screen.getAllByRole('heading', { name: `Avance del semestre ${semestreActual()}` }),
     ).toHaveLength(2);
     expect(screen.getByRole('link', { name: 'Plan de tutoría' })).toHaveAttribute(
       'href',
@@ -131,7 +131,7 @@ describe('CoordExports', () => {
     const impresion = document.body.querySelector('.fo-impresion')!;
     expect(
       within(impresion as HTMLElement).getByRole('article', {
-        name: `Avance del semestre ${semestreActual}`,
+        name: `Avance del semestre ${semestreActual()}`,
       }),
     ).toBeInTheDocument();
     expect(impresion.querySelectorAll('.fo-hoja')).toHaveLength(3);

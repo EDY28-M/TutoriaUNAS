@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import echartsUrl from '../../assets/vendor/echarts.min.js?url';
 import { usePortal } from '../../hooks/usePortal';
+import { useDesplazable } from '../../hooks/useDesplazable';
 import type { Portal } from '../../hooks/usePortal';
 import { semestreActual, semestres } from '../../data/catalogos';
 import { docentePorId, nombreCorto } from '../../data/personas';
@@ -59,7 +60,7 @@ export function DashboardScope({
   coordinacion?: boolean;
 }) {
   const source = usePortal();
-  const [semestreId, setSemestreId] = useState(semestreActual);
+  const [semestreId, setSemestreId] = useState(semestreActual());
   const [intervalo, setIntervalo] = useState<Intervalo>('semestre');
   const [tutorId, setTutorId] = useState('todos');
   const [desde, setDesde] = useState(HOY_ISO.slice(0, 8) + '01');
@@ -355,6 +356,7 @@ export function Grafica({
   className?: string;
 }) {
   const contenedor = useRef<HTMLDivElement>(null);
+  const [observarTabla, tablaTabulable] = useDesplazable<HTMLDivElement>();
   const instancia = useRef<EchartsInstance | undefined>(undefined);
   const ultimaOpcion = useRef(option);
   const [estado, setEstado] = useState<'cargando' | 'lista' | 'error'>('cargando');
@@ -457,7 +459,11 @@ export function Grafica({
             {footer}
             <details className="portal-chart__data">
               <summary>Ver datos del gráfico</summary>
-              <div className="portal-chart__table-wrap" tabIndex={0}>
+              <div
+                ref={observarTabla}
+                className="portal-chart__table-wrap"
+                tabIndex={tablaTabulable}
+              >
                 <table>
                   <caption className="sr-only">{title}</caption>
                   <thead>
@@ -570,13 +576,15 @@ export function PortalCharts({
         (s) => s.tipo === tipo && ['programada', 'reprogramada'].includes(s.estado),
       ).length,
     }));
-    const formatos = [...new Set(instrumentos.map((i) => i.formato))].sort().map((formato) => {
-      const items = instrumentos.filter((i) => i.formato === formato);
-      return {
-        formato: `Formato ${formato.slice(1)}`,
-        avance: Math.round(items.reduce((sum, i) => sum + i.avance, 0) / items.length),
-      };
-    });
+    const formatos = [...new Set(instrumentos.map((i) => i.formato))]
+      .sort((a, b) => a.localeCompare(b))
+      .map((formato) => {
+        const items = instrumentos.filter((i) => i.formato === formato);
+        return {
+          formato: `Formato ${formato.slice(1)}`,
+          avance: Math.round(items.reduce((sum, i) => sum + i.avance, 0) / items.length),
+        };
+      });
     const ejes = {
       axisLine: { show: false },
       axisTick: { show: false },

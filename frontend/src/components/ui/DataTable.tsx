@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight } from './icons';
 import { EmptyState } from './EmptyState';
 import { RowActions } from './RowActions';
+import { useDesplazable } from '../../hooks/useDesplazable';
 
 export interface Column<T> {
   key: string;
@@ -52,6 +53,7 @@ export function DataTable<T>({
   const [cantidad, setCantidad] = useState(pageSize);
   const cantidadId = useId();
   const marco = useRef<HTMLDivElement>(null);
+  const [observar, tabulable] = useDesplazable(marco);
 
   const ordenadas = useMemo(() => {
     if (!orden) return rows;
@@ -150,11 +152,11 @@ export function DataTable<T>({
         (pagination === 'always' || rows.length > pageSize) &&
         paginacion}
       <div
-        ref={marco}
+        ref={observar}
         className="table-wrap data-table-panel__scroll"
         role="region"
         aria-label={caption}
-        tabIndex={0}
+        tabIndex={tabulable}
       >
         <table className={`data-table${compact ? ' data-table--compact' : ''}`}>
           <caption className="sr-only">{caption}</caption>

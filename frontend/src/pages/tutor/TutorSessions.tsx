@@ -385,7 +385,7 @@ export function TutorSessions() {
               </div>
               <div>
                 <dt>Semestre</dt>
-                <dd>{semestreActual}</dd>
+                <dd>{semestreActual()}</dd>
               </div>
               <div>
                 <dt>Día de la semana</dt>
@@ -397,7 +397,7 @@ export function TutorSessions() {
               </div>
               <div>
                 <dt>Vigencia del horario</dt>
-                <dd>Semestre {semestreActual}</dd>
+                <dd>Semestre {semestreActual()}</dd>
               </div>
             </dl>
           </div>

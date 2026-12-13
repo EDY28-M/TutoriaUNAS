@@ -24,7 +24,7 @@ function instrumento(parcial: Partial<Instrumento>): Instrumento {
   return {
     id: 'INST-PRUEBA',
     formato: 'F03',
-    semestreId: semestreActual,
+    semestreId: semestreActual(),
     tutorId: 'DOC-0421',
     estudianteId: estudiante.id,
     sesionId: null,
@@ -80,7 +80,7 @@ describe('Página para responder un formulario', () => {
         codigo: 'SES-1',
         tipo: 'individual',
         tutorId: 'DOC-0421',
-        semestreId: semestreActual,
+        semestreId: semestreActual(),
         fecha: '2026-10-20',
         horaInicio: '10:00',
         horaFin: '11:00',

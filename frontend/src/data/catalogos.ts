@@ -70,9 +70,10 @@ export const semestres: Semestre[] = [
   },
 ];
 
-export let semestreActual = '2026-II';
+let semestreVigente = '2026-II';
+export const semestreActual = () => semestreVigente;
 export function establecerSemestreActual(id: string) {
-  semestreActual = id;
+  semestreVigente = id;
 }
 
 export const cursos: Curso[] = [

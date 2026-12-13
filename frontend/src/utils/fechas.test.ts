@@ -28,6 +28,14 @@ describe('formato de fechas en español', () => {
     expect(formatFecha(null)).toBe('—');
     expect(formatFechaLarga(undefined)).toBe('—');
     expect(formatFechaHora('')).toBe('—');
+    expect(formatFechaCorta(null)).toBe('—');
+  });
+
+  it('tolera valores incompletos sin producir fechas u horas inválidas', () => {
+    expect(formatFecha('2026')).toBe('1 ene 2026');
+    expect(formatFechaHora('2026-10-14T9')).toBe('14 oct 2026 · 09:00');
+    expect(formatHora('9')).toBe('9:00 a. m.');
+    expect(diaSemanaCorto(-1)).toBe('');
   });
 
   it('convierte horas al formato de doce horas', () => {

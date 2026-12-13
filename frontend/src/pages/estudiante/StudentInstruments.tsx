@@ -87,7 +87,7 @@ export function StudentInstruments() {
           pendientes
             ? `Tienes ${pendientes} ${pendientes === 1 ? 'formulario' : 'formularios'} por responder.`
             : 'Estás al día con tus formularios.'
-        } Ciclo ${estudiante.ciclo ?? 'sin informar'} · ${semestreActual}.`}
+        } Ciclo ${estudiante.ciclo ?? 'sin informar'} · ${semestreActual()}.`}
         actions={
           <span className={`sf-pill${pendientes ? '' : ' sf-pill--ok'}`}>
             {pendientes ? `${pendientes} por responder` : 'Al día'}

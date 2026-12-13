@@ -121,7 +121,7 @@ export function programarSesion(
           (a) =>
             a.estudianteId === id &&
             a.tutorId === actor.id &&
-            a.semestreId === semestreActual &&
+            a.semestreId === semestreActual() &&
             a.estado === 'activa',
         ),
     )
@@ -154,7 +154,7 @@ export function programarSesion(
     ...dato,
     id: `SES-${crypto.randomUUID()}`,
     tutorId: actor.id,
-    semestreId: semestreActual,
+    semestreId: semestreActual(),
   };
   localStorage.setItem(SESSIONS_KEY, JSON.stringify([...anteriores.data, nueva]));
   window.dispatchEvent(new Event(SESSIONS_EVENT));

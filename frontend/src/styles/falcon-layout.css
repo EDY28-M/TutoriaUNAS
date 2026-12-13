@@ -336,7 +336,8 @@
   margin-left: 0;
 }
 .sidebar.sidebar--mini.navbar-vertical .sidebar__link.nav-link {
-  width: 44px;
+  /* The nav reserves a scrollbar gutter on both edges; with classic scrollbars only 42px remain. */
+  width: min(44px, 100%);
   min-height: 44px;
   padding: 0;
   margin-inline: auto;
