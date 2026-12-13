@@ -1,5 +1,5 @@
-import { test, expect } from '@playwright/test';
-import type { Locator, Page } from '@playwright/test';
+import { test, expect } from './coverage';
+import type { Locator, Page } from './coverage';
 import AxeBuilder from '@axe-core/playwright';
 
 async function login(page: Page, rol: 'Estudiante' | 'Tutor') {
@@ -215,6 +215,8 @@ test('atención personalizada: prepara una ficha 12 y su envío aparece en el ap
 test('atención personalizada: programa una cita visible en las sesiones de ambos roles', async ({
   page,
 }) => {
+  // A Wednesday, so "tomorrow" stays inside the agenda's current week on any real date.
+  await page.clock.setFixedTime(new Date('2026-10-14T09:00:00-05:00'));
   await page.setViewportSize({ width: 1440, height: 950 });
   await login(page, 'Tutor');
   await page.goto('/tutor/instrumentos');
@@ -234,13 +236,7 @@ test('atención personalizada: programa una cita visible en las sesiones de ambo
   await d.getByLabel('Organización del tiempo', { exact: true }).check();
   await d.getByRole('button', { name: 'Continuar', exact: true }).click();
   await d.getByLabel('Se programa nueva cita para seguimiento', { exact: true }).check();
-  await d
-    .getByLabel('Fecha de la nueva cita')
-    .fill(
-      new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Lima' }).format(
-        new Date(Date.now() + 86_400_000),
-      ),
-    );
+  await d.getByLabel('Fecha de la nueva cita').fill('2026-10-15');
   await d.getByLabel('Hora de inicio de la nueva cita').fill('10:00');
   await d.getByLabel('Hora de fin de la nueva cita').fill('10:45');
   await d.getByRole('button', { name: 'Revisar respuestas', exact: true }).click();
@@ -423,13 +419,15 @@ test('bandejas del docente: filtros, paginación y borradores protegidos', async
   await filtros.getByRole('button', { name: /^Pendientes / }).click();
   await expect(page).toHaveURL(/estado=pendiente/);
   const filas = page.locator('.teacher-register__row');
-  expect(await filas.count()).toBeGreaterThan(0);
-  for (const fila of await filas.all())
-    await expect(fila.locator('.badge')).toHaveText(/Borrador|Por corregir|Sin iniciar/);
+  // Retrying assertions: the list re-renders after the URL changes.
+  await expect(filas.first()).toBeVisible();
+  await expect(
+    filas.locator('.badge').filter({ hasNotText: /Borrador|Por corregir|Sin iniciar/ }),
+  ).toHaveCount(0);
   await filtros.getByRole('button', { name: /^Revisados / }).click();
   await expect(page).toHaveURL(/estado=aprobado/);
-  expect(await filas.count()).toBeGreaterThan(0);
-  for (const fila of await filas.all()) await expect(fila.locator('.badge')).toHaveText('Aprobado');
+  await expect(filas.first()).toBeVisible();
+  await expect(filas.locator('.badge').filter({ hasNotText: 'Aprobado' })).toHaveCount(0);
   await page.getByRole('searchbox', { name: 'Buscar', exact: true }).fill('sin-coincidencia-qa');
   await expect(page.getByRole('status')).toContainText('Sin formularios en esta vista');
   await page.getByRole('button', { name: 'Limpiar filtros', exact: true }).click();
@@ -500,3 +498,14 @@ for (const codigo of ['06', '08', '12']) {
     await expect(continuar).toBeDisabled();
   });
 }
+
+test('avisos del estudiante: abrir uno sin leer lo marca como leído', async ({ page }) => {
+  await login(page, 'Estudiante');
+  await page.goto('/estudiante/avisos');
+  await page.getByRole('button', { name: 'Sin leer: Entrevista inicial pendiente' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Aviso leído.' })).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(
+    page.getByRole('button', { name: 'Leído: Entrevista inicial pendiente' }),
+  ).toBeFocused();
+});

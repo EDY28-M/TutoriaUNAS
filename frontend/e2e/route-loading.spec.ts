@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import { expect, test } from './coverage';
+import type { Page } from './coverage';
 
 const accounts = [
   { role: 'estudiante', label: 'Estudiante', identifier: '2023010456' },

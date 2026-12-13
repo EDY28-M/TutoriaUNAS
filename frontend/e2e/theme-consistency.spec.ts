@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import { expect, test } from './coverage';
+import type { Page } from './coverage';
 
 // Por defecto usa el servidor de demostración que levanta Playwright (puerto 5188): las cuentas y
 // los datos son fijos. Para medir un entorno en vivo, define PORTAL_BASE_URL.

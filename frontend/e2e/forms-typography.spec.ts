@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import type { Locator } from '@playwright/test';
+import { expect, test } from './coverage';
+import type { Locator } from './coverage';
 
 async function tipografia(elemento: Locator) {
   await elemento.first().waitFor();

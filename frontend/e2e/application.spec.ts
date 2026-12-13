@@ -1,5 +1,5 @@
-import { test, expect } from '@playwright/test';
-import type { Locator, Page } from '@playwright/test';
+import { test, expect } from './coverage';
+import type { Locator, Page } from './coverage';
 import AxeBuilder from '@axe-core/playwright';
 
 /** Cuentas y módulos de la demostración, por rol. */

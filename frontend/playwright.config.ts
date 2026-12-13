@@ -6,6 +6,7 @@ export default defineConfig({
   fullyParallel: true,
   workers: 3,
   retries: 0,
+  globalSetup: process.env.E2E_COVERAGE ? './e2e/coverage.ts' : undefined,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: { baseURL: 'http://127.0.0.1:5188', browserName: 'chromium', trace: 'retain-on-failure' },
   webServer: {

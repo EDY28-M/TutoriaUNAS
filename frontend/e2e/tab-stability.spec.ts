@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import type { Locator, Page } from '@playwright/test';
+import { expect, test } from './coverage';
+import type { Locator, Page } from './coverage';
 
 async function login(page: Page, role: 'Estudiante' | 'Tutor') {
   await page.goto('/login');

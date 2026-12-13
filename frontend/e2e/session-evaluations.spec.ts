@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import { expect, test } from './coverage';
+import type { Page } from './coverage';
 
 async function ingresar(page: Page, rol: 'Tutor' | 'Estudiante') {
   await page.goto('/login');

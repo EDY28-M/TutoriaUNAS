@@ -5,7 +5,16 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'test-results', 'playwright-report', 'src/assets/vendor/**'] },
+  {
+    ignores: [
+      'dist',
+      'coverage',
+      'coverage-e2e',
+      'test-results',
+      'playwright-report',
+      'src/assets/vendor/**',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './coverage';
 
 test('formato 07: quitar una fila intermedia conserva la identidad y el borrador de las demás', async ({
   page,

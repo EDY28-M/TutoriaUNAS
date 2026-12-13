@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import { expect, test } from './coverage';
+import type { Locator, Page } from './coverage';
 const api = 'http://127.0.0.1:5080';
 async function login(
   page: Page,
@@ -34,6 +34,20 @@ async function state(page: Page) {
   expect(response.ok()).toBe(true);
   return response.json();
 }
+/** Recipients are picked by searching and ticking them; institutional admins choose the school first. */
+async function elegirDestinatario(modal: Locator, nombre: string) {
+  await expect(modal.getByLabel('Asunto', { exact: true })).toBeVisible();
+  const escuela = modal.getByRole('combobox', { name: /^Escuela/ });
+  if (await escuela.isVisible()) await escuela.selectOption('E-IIS');
+  await modal.getByRole('searchbox', { name: /^Destinatarios/ }).fill(nombre);
+  const lista = modal.getByRole('group', { name: 'Destinatarios disponibles' });
+  const casilla = lista.getByRole('checkbox', { name: new RegExp(`^${nombre}`) });
+  await casilla.check();
+  // Escape closes only the recipient list, never the sheet that contains it.
+  await casilla.press('Escape');
+  await expect(lista).toBeHidden();
+  await expect(modal.getByLabel('Asunto', { exact: true })).toBeVisible();
+}
 const suffix = () => `QA-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 
 test('docente y coordinación crean, recuperan, editan y eliminan sus borradores de aviso', async ({
@@ -48,9 +62,7 @@ test('docente y coordinación crean, recuperan, editan y eliminan sus borradores
       const titulo = `Borrador ficticio ${suffix()}`;
       await page.getByRole('button', { name: 'Redactar aviso', exact: true }).first().click();
       let modal = page.getByRole('dialog');
-      await modal
-        .getByRole('listbox', { name: 'Destinatarios', exact: true })
-        .selectOption('EST-2023010456');
+      await elegirDestinatario(modal, 'Ana Lucía Quispe Rojas');
       await modal.getByLabel('Asunto', { exact: true }).fill(titulo);
       await modal
         .getByLabel('Mensaje', { exact: true })
@@ -117,9 +129,7 @@ test('aviso publicado por el docente llega al estudiante y la lectura se conserv
     await tutor.goto('/tutor/avisos');
     await tutor.getByRole('button', { name: 'Redactar aviso', exact: true }).first().click();
     const modal = tutor.getByRole('dialog');
-    await modal
-      .getByRole('listbox', { name: 'Destinatarios', exact: true })
-      .selectOption('EST-2023010456');
+    await elegirDestinatario(modal, 'Ana Lucía Quispe Rojas');
     await modal.getByLabel('Asunto', { exact: true }).fill(titulo);
     await modal
       .getByLabel('Mensaje', { exact: true })
@@ -184,6 +194,9 @@ test('coordinación guarda, recupera y elimina una actividad planificada', async
   await modal.getByLabel('Objetivo', { exact: true }).fill('Verificar el plan persistente');
   await modal.getByLabel('Actividad', { exact: true }).fill(nombre);
   await modal.getByLabel('Meta', { exact: true }).fill('Una actividad de verificación');
+  const responsable = modal.getByRole('combobox', { name: /^Responsable/ });
+  await responsable.fill('DOC-0421');
+  await responsable.press('Enter');
   await modal.getByRole('button', { name: 'Guardar cambios', exact: true }).click();
   await expect(modal).toHaveCount(0);
   await page.reload();
@@ -315,6 +328,7 @@ test('coordinación cambia el acceso y el plazo del periodo y los recupera tras 
   try {
     await page.goto('/coordinacion/permisos');
     await page.getByRole('tab', { name: 'Cuentas', exact: true }).click();
+    await page.getByRole('searchbox', { name: 'Buscar cuenta' }).fill(cuenta.identifier);
     await page
       .getByRole('button', { name: `Deshabilitar · ${cuenta.identifier}`, exact: true })
       .click();
@@ -327,6 +341,9 @@ test('coordinación cambia el acceso y el plazo del periodo y los recupera tras 
     ).toBe(false);
 
     await page.goto('/coordinacion/semestres');
+    // Institutional admins edit dates per school, chosen in Ámbito; E-IIS is the API default scope.
+    const ambito = page.getByRole('combobox', { name: 'Escuela de administración' });
+    await ambito.selectOption('E-IIS');
     await page.getByRole('button', { name: 'Editar fechas', exact: true }).click();
     const configuracion = page.getByRole('dialog', { name: 'Editar fechas', exact: true });
     const fecha = new Date(`${original.configuracionPeriodo.fin}T12:00:00Z`);
@@ -336,6 +353,7 @@ test('coordinación cambia el acceso y el plazo del periodo y los recupera tras 
     await configuracion.getByRole('button', { name: 'Guardar cambios', exact: true }).click();
     await expect(configuracion.getByRole('status')).toHaveText('Cambios guardados.');
     await page.reload();
+    await ambito.selectOption('E-IIS');
     await page.getByRole('button', { name: 'Editar fechas', exact: true }).click();
     await expect(configuracion.getByLabel('Plazo de informes', { exact: true })).toHaveValue(plazo);
   } finally {
@@ -371,6 +389,8 @@ test('coordinación conserva la respuesta de una solicitud institucional sin sim
   const observacion = `Respuesta administrativa ficticia ${suffix()}`;
   try {
     await page.goto('/coordinacion/integraciones');
+    // Institutional admins list every school; the record under test belongs to E-IIS.
+    await page.getByRole('combobox', { name: 'Escuela de administración' }).selectOption('E-IIS');
     await page
       .getByRole('button', { name: `Acciones del registro ${original.id}`, exact: true })
       .click();
@@ -382,6 +402,7 @@ test('coordinación conserva la respuesta de una solicitud institucional sin sim
     await modal.getByRole('button', { name: 'Guardar cambios', exact: true }).click();
     await expect(modal).toHaveCount(0);
     await page.reload();
+    await page.getByRole('combobox', { name: 'Escuela de administración' }).selectOption('E-IIS');
     await page
       .getByRole('button', { name: `Acciones del registro ${original.id}`, exact: true })
       .click();
@@ -403,5 +424,16 @@ test('coordinación conserva la respuesta de una solicitud institucional sin sim
         })
       ).ok(),
     ).toBe(true);
+  }
+});
+
+test('docente: los formatos 06 y 07 se registran desde la asistencia de la sesión', async ({
+  page,
+}) => {
+  await login(page, 'tutor');
+  for (const codigo of ['06', '07']) {
+    await page.goto('/tutor/instrumentos');
+    await page.getByRole('button', { name: `Completar formato ${codigo}`, exact: true }).click();
+    await expect(page).toHaveURL(/\/tutor\/asistencias$/);
   }
 });

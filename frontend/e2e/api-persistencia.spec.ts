@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import type { Locator, Page } from '@playwright/test';
+import { expect, test } from './coverage';
+import type { Locator, Page } from './coverage';
 
 test.describe.configure({ mode: 'serial' });
 const endpoint = 'http://127.0.0.1:5080';
@@ -115,9 +115,12 @@ test('coordinación guarda el formato 01 y consulta la operación persistida en 
   await expect(
     page.getByRole('heading', { name: 'Plan e informe de tutoría', exact: true }),
   ).toBeVisible();
+  // Formato 01 is prepared per school, chosen in Ámbito by institutional admins.
+  await page.getByRole('combobox', { name: 'Escuela de administración' }).selectOption('E-IIS');
   const prepare = page.getByRole('button', { name: 'Preparar formato 01', exact: true });
-  if (await prepare.isVisible()) await prepare.click();
-  else await page.getByRole('button', { name: 'Abrir formato 01', exact: true }).click();
+  const abrir = page.getByRole('button', { name: 'Abrir formato 01', exact: true });
+  await expect(prepare.or(abrir)).toBeVisible();
+  await ((await prepare.isVisible()) ? prepare : abrir).click();
   const save = page
     .getByRole('dialog', { name: 'Informe del semestre' })
     .getByRole('button', { name: 'Guardar borrador', exact: true });
@@ -133,8 +136,10 @@ test('coordinación guarda el formato 01 y consulta la operación persistida en 
   );
   await save.click();
   expect((await saved).status()).toBe(200);
-  await expect(page.getByRole('status')).toContainText('Borrador guardado');
-  const audit = page.waitForResponse((r) => r.url().endsWith('/api/tutoria/auditoria') && r.ok());
+  await expect(page.getByRole('status').filter({ hasText: 'Borrador guardado' })).toBeVisible();
+  const audit = page.waitForResponse(
+    (r) => new URL(r.url()).pathname === '/api/tutoria/auditoria' && r.ok(),
+  );
   await page.goto('/coordinacion/auditoria');
   await audit;
   await expect(page.getByRole('table')).toContainText('guardar-borrador');

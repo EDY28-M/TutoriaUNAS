@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import { expect, test } from './coverage';
+import type { Page } from './coverage';
 
 const widths = [1920, 1440, 1366, 1024, 768, 390, 375];
 const accounts = [
